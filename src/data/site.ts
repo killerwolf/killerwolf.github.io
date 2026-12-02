@@ -15,7 +15,7 @@ export const metaByLang = {
   en: {
     title: 'Hamdi Laadhari · AI Engineer (GenAI) · Software Engineer turned AI Engineer',
     description:
-      'Hamdi Laadhari: 16 years shipping production software, now an AI engineer focused on GenAI and LLMs. MSc AIMS at EPITA × EM Normandie. Open to a 6-month internship from March 2027.',
+      'Hamdi Laadhari: 16 years shipping production software, now an AI engineer focused on GenAI and LLMs. MSc AIMS at EPITA × EM Normandie. Open to a 6-month internship from February 2027.',
     // LinkedIn shows this text on a shared link, before anyone clicks. It has to carry the name,
     // the role and the differentiator, not the tagline used on the page itself.
     ogTitle: 'Hamdi Laadhari — AI Engineer (GenAI), 16 years of production software',
@@ -26,7 +26,7 @@ export const metaByLang = {
   fr: {
     title: 'Hamdi Laadhari · AI Engineer (IA générative) · De développeur à ingénieur IA',
     description:
-      'Hamdi Laadhari : 16 ans de logiciels en production, aujourd’hui AI Engineer spécialisé en IA générative et LLM. MSc AIMS à l’EPITA × EM Normandie. Disponible pour un stage de 6 mois à partir de mars 2027.',
+      'Hamdi Laadhari : 16 ans de logiciels en production, aujourd’hui AI Engineer spécialisé en IA générative et LLM. MSc AIMS à l’EPITA × EM Normandie. Disponible pour un stage de 6 mois à partir de février 2027.',
     ogTitle: 'Hamdi Laadhari — AI Engineer (IA générative), 16 ans de logiciels en production',
     ogImageAlt: 'Titre en papier découpé : de software engineer à AI engineer',
     ogLocale: 'fr_FR',
