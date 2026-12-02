@@ -6,14 +6,14 @@ import { links } from '../data/site';
     loads after an explicit opt-in. The choice is stored in localStorage and the tag is injected
     at runtime — no GA script is present in the HTML until consent is granted. */}
 <aside class="consent" id="consent" data-consent hidden aria-labelledby="consent-title" role="dialog">
-  <div class="consent__card hm-paper hm-tilt-l1">
+  <div class="consent__card hm-paper">
     <h2 class="consent__title" id="consent-title">Cookies, briefly</h2>
     <p class="consent__copy">
       This site uses Google Analytics to see which sections actually help a visitor. No ad targeting, no selling data.{' '}
       <a href={links.privacy}>Read the privacy policy</a>. Your choice is remembered on this device.
     </p>
     <div class="consent__actions">
-      <button type="button" class="hm-button hm-button--primary" data-consent-accept>Accept analytics</button>
+      <button type="button" class="hm-button" data-consent-accept>Accept analytics</button>
       <button type="button" class="hm-button" data-consent-refuse>Decline</button>
     </div>
   </div>
