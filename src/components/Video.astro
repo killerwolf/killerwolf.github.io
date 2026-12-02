@@ -1,19 +1,49 @@
 ---
+import { getLang, pick } from '../i18n';
+
+const t = pick(getLang(Astro.currentLocale), {
+  en: {
+    title: '55 SECONDS, CUT PAPER',
+    playLabel: 'Play the video, sound on',
+    badge: '▶ PLAY — SOUND ON',
+    fallback: "Your browser can't play this video. The transcript below tells the same story.",
+    narrator: 'The story above, in stop-motion. Sound on.',
+    sound: 'Play with sound',
+    transcriptSummary: 'Read the transcript',
+    transcript:
+      "Once upon a time, there was Hamdi. Sixteen years of code… and one plot twist. For twelve years, he was Tech Lead at Prisma Media, keeping Gala and Harper's Bazaar fast for millions of readers. No pressure. Then the media world started changing fast. Hamdi spotted a new path… and took it. So he did the bravest thing a developer can do. He switched caps. Now he's back in school: the MSc AIMS, AI for Marketing Strategy, at EPITA and EM Normandie. He talks to language models all day. They talk back. What does he bring? Sixteen years of production code, a nose for scale, latency and cost, and GenAI tools developers actually install. And now, he's looking for a six-month internship as an Applied or Forward Deployed AI Engineer. Scan the code. Say hi. He's friendly.",
+    offAlt: 'Hamdi as a cut-paper character in a white shirt, holding a mirrorless camera',
+    off: 'Runner, boulderer, and a freelance video and photo maker on the side, which is how this site ended up in stop-motion.',
+  },
+  fr: {
+    title: '55 SECONDES EN PAPIER DÉCOUPÉ',
+    playLabel: 'Lancer la vidéo avec le son (en anglais)',
+    badge: '▶ LECTURE — SON ACTIVÉ',
+    fallback: 'Votre navigateur ne peut pas lire cette vidéo. La transcription ci-dessous raconte la même histoire.',
+    narrator: 'L’histoire ci-dessus, en stop-motion. Vidéo en anglais, avec le son.',
+    sound: 'Lire avec le son',
+    transcriptSummary: 'Lire la traduction',
+    transcript:
+      'Il était une fois Hamdi. Seize ans de code… et un rebondissement. Pendant douze ans, il a été Tech Lead chez Prisma Media, à assurer la vitesse de Gala et de Harper’s Bazaar pour des millions de lecteurs. Sans pression. Puis le monde des médias s’est mis à changer très vite. Hamdi a repéré une nouvelle voie… et l’a prise. Alors il a fait la chose la plus courageuse qu’un développeur puisse faire : il a changé de casquette. Le voilà de retour à l’école, en MSc AIMS, l’IA pour la stratégie marketing, à l’EPITA et à l’EM Normandie. Il parle à des modèles de langage toute la journée. Et ils lui répondent. Ce qu’il apporte ? Seize ans de code en production, du flair pour la charge, la latence et les coûts, et des outils d’IA générative que les développeurs installent vraiment. Aujourd’hui, il cherche un stage de six mois comme Applied ou Forward Deployed AI Engineer. Scannez le code. Dites bonjour. Il est sympa.',
+    offAlt: 'Hamdi en personnage de papier découpé, chemise blanche, un appareil photo hybride à la main',
+    off: 'Coureur, grimpeur, et vidéaste et photographe freelance à côté : voilà pourquoi ce site est en stop-motion.',
+  },
+});
 ---
 
 <section id="video" class="sec" data-mascot-hide>
   <div class="wrap">
     <h2 class="hm-headline">
-      <span class="hm-paper hm-label hm-label--display strip-lg hm-tilt-r1" data-reveal>55 SECONDS, CUT PAPER</span>
+      <span class="hm-paper hm-label hm-label--display strip-lg hm-tilt-r1" data-reveal>{t.title}</span>
     </h2>
 
     <div class="video-grid">
       <div class="hm-frame">
         {/* The 8 MB clip is not in the HTML until asked for: no bytes are transferred while the
             visitor reads the text next to it. `preload="none"` + a poster keeps the box painted. */}
-        <button type="button" class="video-play" data-video-load aria-label="Play the video, sound on">
+        <button type="button" class="video-play" data-video-load aria-label={t.playLabel}>
           <img src="/assets/frame-title.jpg" alt="" width="1080" height="1350" loading="lazy" decoding="async" />
-          <span class="video-play__badge hm-paper hm-paper--yellow hm-tilt-r1">▶ PLAY — SOUND ON</span>
+          <span class="video-play__badge hm-paper hm-paper--yellow hm-tilt-r1">{t.badge}</span>
         </button>
         <video
           id="story-video"
@@ -27,36 +57,20 @@
           hidden
         >
           <source data-src="/assets/hamdi-ai-reboot.mp4" type="video/mp4" />
-          Your browser can't play this video. The transcript below tells the same story.
+          {t.fallback}
         </video>
       </div>
 
       <div class="video-side">
-        <p class="narrator narrator--lg">The story above, in stop-motion. Sound on.</p>
-        <button type="button" class="hm-button hm-button--ghost" data-play-sound>Play with sound</button>
+        <p class="narrator narrator--lg">{t.narrator}</p>
+        <button type="button" class="hm-button hm-button--ghost" data-play-sound>{t.sound}</button>
         <details class="transcript">
-          <summary>Read the transcript</summary>
-          <p class="hm-paper card hm-tilt-r1">
-            Once upon a time, there was Hamdi. Sixteen years of code… and one plot twist. For twelve years, he was Tech Lead at
-            Prisma Media, keeping Gala and Harper's Bazaar fast for millions of readers. No pressure. Then the media world
-            started changing fast. Hamdi spotted a new path… and took it. So he did the bravest thing a developer can do. He
-            switched caps. Now he's back in school: the MSc AIMS, AI for Marketing Strategy, at EPITA and EM Normandie. He
-            talks to language models all day. They talk back. What does he bring? Sixteen years of production code, a nose for
-            scale, latency and cost, and GenAI tools developers actually install. And now, he's looking for a six-month
-            internship as an Applied or Forward Deployed AI Engineer. Scan the code. Say hi. He's friendly.
-          </p>
+          <summary>{t.transcriptSummary}</summary>
+          <p class="hm-paper card hm-tilt-r1">{t.transcript}</p>
         </details>
         <div class="offduty">
-          <img
-            src="/assets/hamdi-white-shirt-camera.png"
-            alt="Hamdi as a cut-paper character in a white shirt, holding a mirrorless camera"
-            width="529"
-            height="700"
-            loading="lazy"
-          />
-          <p class="narrator">
-            Runner, boulderer, and a freelance video and photo maker on the side, which is how this site ended up in stop-motion.
-          </p>
+          <img src="/assets/hamdi-white-shirt-camera.png" alt={t.offAlt} width="529" height="700" loading="lazy" />
+          <p class="narrator">{t.off}</p>
         </div>
       </div>
     </div>

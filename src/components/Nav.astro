@@ -1,24 +1,92 @@
 ---
-import { links } from '../data/site';
+import { getLang, localePath, basePath, pick } from '../i18n';
+
+const lang = getLang(Astro.currentLocale);
+const here = basePath(Astro.url.pathname);
+const t = pick(lang, {
+  en: {
+    nav: 'Main',
+    langs: 'Language',
+    links: [
+      ['#story', 'Story'],
+      ['#bring', 'What I bring'],
+      ['#work', 'Work'],
+      ['#side-projects', 'Side projects'],
+      ['#contact', 'Contact'],
+    ],
+  },
+  fr: {
+    nav: 'Principale',
+    langs: 'Langue',
+    links: [
+      ['#story', 'Parcours'],
+      ['#bring', 'Mes atouts'],
+      ['#work', 'Projets IA'],
+      ['#side-projects', 'Side projects'],
+      ['#contact', 'Contact'],
+    ],
+  },
+});
+// Flags are inline SVG: flag emoji don't render on Windows. Each link names its language in that language.
+const flags = [
+  { code: 'en', label: 'English', href: localePath('en', here) },
+  { code: 'fr', label: 'Français', href: localePath('fr', here) },
+] as const;
 ---
 
 <header class="nav">
   <div class="wrap nav__inner">
     <a href="#top" class="hm-paper hm-label hm-label--display nav__name hm-tilt-l">Hamdi Laadhari</a>
-    <nav class="nav__links" aria-label="Main">
-      <a href="#story">Story</a>
-      <a href="#bring">What I bring</a>
-      <a href="#work">Work</a>
-      <a href="#side-projects">Side projects</a>
-      <a href="#contact">Contact</a>
+    <nav class="nav__links" aria-label={t.nav}>
+      {t.links.map(([href, label]) => <a href={href}>{label}</a>)}
     </nav>
-    <a
-      class="hm-button"
-      href={links.cv}
-      target="_blank"
-      rel="noopener"
-      data-track="cv"
-      data-section="nav">Download CV</a
-    >
+    <div class="nav__end">
+      <ul class="langs" aria-label={t.langs}>
+        {
+          flags.map((f) => (
+            <li>
+              <a
+                class="lang"
+                href={f.href}
+                hreflang={f.code}
+                lang={f.code}
+                aria-label={f.label}
+                title={f.label}
+                aria-current={f.code === lang ? 'page' : undefined}
+                data-lang-switch
+              >
+                {f.code === 'en' ? (
+                  <svg viewBox="0 0 60 30" width="27" height="18" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+                    <clipPath id="flag-uk-t">
+                      <path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" />
+                    </clipPath>
+                    <path d="M0,0 v30 h60 v-30 z" fill="#012169" />
+                    <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6" />
+                    <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#flag-uk-t)" stroke="#C8102E" stroke-width="4" />
+                    <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10" />
+                    <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 3 2" width="27" height="18" aria-hidden="true" focusable="false">
+                    <rect width="1" height="2" x="0" fill="#002654" />
+                    <rect width="1" height="2" x="1" fill="#fff" />
+                    <rect width="1" height="2" x="2" fill="#CE1126" />
+                  </svg>
+                )}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
   </div>
 </header>
+
+<script>
+  // Keep the reader where they are when switching language (#work stays #work).
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((a) => {
+    a.addEventListener('click', () => {
+      if (location.hash) a.hash = location.hash;
+    });
+  });
+</script>

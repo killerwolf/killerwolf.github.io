@@ -1,5 +1,26 @@
 ---
 import { links } from '../data/site';
+import { getLang, localePath, pick } from '../i18n';
+
+const lang = getLang(Astro.currentLocale);
+const t = pick(lang, {
+  en: {
+    title: 'Cookies, briefly',
+    copy: 'This site uses Google Analytics to see which sections actually help a visitor. No ad targeting, no selling data.',
+    link: 'Read the privacy policy',
+    after: 'Your choice is remembered on this device.',
+    accept: 'Accept analytics',
+    decline: 'Decline',
+  },
+  fr: {
+    title: 'Cookies, en bref',
+    copy: 'Ce site utilise Google Analytics pour savoir quelles sections servent vraiment aux visiteurs. Pas de ciblage publicitaire, aucune donnée revendue.',
+    link: 'Lire la politique de confidentialité',
+    after: 'Votre choix est gardé sur cet appareil.',
+    accept: 'Accepter la mesure d’audience',
+    decline: 'Refuser',
+  },
+});
 ---
 
 {/* RGPD: Google Analytics is a non-essential measurement cookie under CNIL guidance, so it only
@@ -7,14 +28,13 @@ import { links } from '../data/site';
     at runtime — no GA script is present in the HTML until consent is granted. */}
 <aside class="consent" id="consent" data-consent hidden aria-labelledby="consent-title" role="dialog">
   <div class="consent__card hm-paper">
-    <h2 class="consent__title" id="consent-title">Cookies, briefly</h2>
+    <h2 class="consent__title" id="consent-title">{t.title}</h2>
     <p class="consent__copy">
-      This site uses Google Analytics to see which sections actually help a visitor. No ad targeting, no selling data.{' '}
-      <a href={links.privacy}>Read the privacy policy</a>. Your choice is remembered on this device.
+      {t.copy}{' '}<a href={localePath(lang, links.privacy)}>{t.link}</a>. <span class="consent__more">{t.after}</span>
     </p>
     <div class="consent__actions">
-      <button type="button" class="hm-button" data-consent-accept>Accept analytics</button>
-      <button type="button" class="hm-button" data-consent-refuse>Decline</button>
+      <button type="button" class="hm-button" data-consent-accept>{t.accept}</button>
+      <button type="button" class="hm-button" data-consent-refuse>{t.decline}</button>
     </div>
   </div>
 </aside>

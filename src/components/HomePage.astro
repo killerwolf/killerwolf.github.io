@@ -1,0 +1,31 @@
+---
+// The one-page site, shared by / (English) and /fr/ (French). Components read Astro.currentLocale.
+import Base from '../layouts/Base.astro';
+import Nav from './Nav.astro';
+import Hero from './Hero.astro';
+import Story from './Story.astro';
+import Bring from './Bring.astro';
+import Work from './Work.astro';
+import SideProjects from './SideProjects.astro';
+import Video from './Video.astro';
+import Skills from './Skills.astro';
+import Contact from './Contact.astro';
+import Footer from './Footer.astro';
+import Mascot from './Mascot.astro';
+---
+
+<Base>
+  <Nav />
+  <main id="main">
+    <Hero />
+    <Story />
+    <Bring />
+    <Work />
+    <SideProjects />
+    <Video />
+    <Skills />
+    <Contact />
+  </main>
+  <Footer />
+  <Mascot />
+</Base>
