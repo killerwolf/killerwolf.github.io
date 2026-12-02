@@ -20,4 +20,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://h4md1.fr/privacy/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://h4md1.fr/fr/privacy/"/>
   </url>
+  <url>
+    <loc>https://h4md1.fr/ostal/</loc>
+  </url>
 </urlset>
