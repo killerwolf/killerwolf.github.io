@@ -149,8 +149,9 @@ const more = [
 const moreTilts = ['hm-tilt-l1', 'hm-tilt-r1', 'hm-tilt-l1'];
 
 // Ostal (repo matter-home-desktop): its own brand, shown with its official logotype, untouched.
-// No public page exists yet, so it links to the repo and to the latest release.
+// Landing page served by this site at /ostal/ (built by the Ostal session, Hamdi's choice 2/12/2026).
 const ostal = {
+  landing: '/ostal/',
   github: 'https://github.com/killerwolf/matter-home-desktop',
   releases: 'https://github.com/killerwolf/matter-home-desktop/releases/latest',
 };
@@ -235,6 +236,14 @@ const ostal = {
         <p>{t.ostal.pitch}</p>
         <p class="built-with">{t.builtClaude}</p>
         <div class="actions">
+          <a
+            class="hm-button"
+            href={ostal.landing}
+            data-track="side-project"
+            data-project="Ostal"
+            data-link-type="landing"
+            data-section="side-projects">{t.landing}</a
+          >
           <a
             class="hm-button"
             href={ostal.github}
