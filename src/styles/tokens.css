@@ -1,4 +1,4 @@
-/* Cut-Paper Hamdi tokens — generated from tokens.json */
+/* Hamdi Personal Branding tokens — generated from tokens.json */
 :root {
   --mat: #1f5a4a;
   --mat-deep: #17493b;
@@ -22,6 +22,7 @@
   --skin: #e0a47c;
   --hair: #1c1512;
   --laptop: #c9ccd1;
+  --claude-orange: #D97757;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -38,6 +39,7 @@
   --shadow-paper-sm: 3px 5px 5px rgba(0,0,0,0.35);
   --shadow-button: 3px 4px 0 rgba(0,0,0,0.35);
   --shadow-frame: 0 18px 40px rgba(0,0,0,0.45);
+  --shadow-info: 2px 3px 0 rgba(0,0,0,0.28);
   --tilt-0: 0deg;
   --tilt-1: 0.6deg;
   --tilt-2: 1.4deg;
@@ -46,6 +48,7 @@
   --font-display: "Dela Gothic One", Impact, "Arial Black", sans-serif;
   --font-hand: Kalam, "Comic Sans MS", cursive;
   --font-mono: "DM Mono", ui-monospace, Menlo, monospace;
+  --font-sans: "DM Sans", system-ui, sans-serif;
   color-scheme: dark;
 }
 @font-face { font-family: 'Dela Gothic One'; font-weight: 400; font-display: swap; src: url('/fonts/DelaGothicOne-Regular.woff2') format('woff2'); }
