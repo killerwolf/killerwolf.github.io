@@ -50,6 +50,28 @@ const projects: SideProject[] = [
 ];
 
 const tilts = ['hm-tilt-r1', 'hm-tilt-l1', 'hm-tilt-r1'];
+
+const more = [
+  {
+    name: 'Ressource Utility',
+    pitch: 'A lightweight Rust menu-bar utility for macOS: CPU, memory, disk and temperature, a clear verdict on each process, and optional AI advice that can run fully locally.',
+    landing: 'https://h4md1.fr/ressource-utility/',
+    github: 'https://github.com/killerwolf/ressource-utility',
+  },
+  {
+    name: 'Visual Image Tool',
+    pitch: 'A zero-dependency vanilla JS picker for image focal points and crop zones, on npm. Returns pixel coordinates for your image pipeline.',
+    landing: 'https://h4md1.fr/visual-image-tool/',
+    github: 'https://github.com/killerwolf/visual-image-tool',
+  },
+  {
+    name: 'StudioVisualIdentity',
+    pitch: 'A catalogue of 20 visual styles for vertical short videos, proven by 55 rendered videos. One prompt and your coding agent sets up your video studio.',
+    landing: 'https://h4md1.fr/StudioVisualIdentity/',
+    github: 'https://github.com/killerwolf/StudioVisualIdentity',
+  },
+];
+const moreTilts = ['hm-tilt-l1', 'hm-tilt-r1', 'hm-tilt-l1'];
 ---
 
 <section id="side-projects" class="sec">
@@ -79,17 +101,12 @@ const tilts = ['hm-tilt-r1', 'hm-tilt-l1', 'hm-tilt-r1'];
             <div class={`hm-paper card side__card ${tilts[i]}`}>
               <h3>{project.name}</h3>
               <p>{project.pitch}</p>
-              <div class="tag-row">
-                {project.tools.includes('claude') && (
-                  <span class="hm-paper hm-paper--sm hm-label hm-label--mono badge">CLAUDE CODE</span>
-                )}
-                {project.tools.includes('copilot') && (
-                  <span class="hm-paper hm-paper--sm hm-paper--ink hm-label hm-label--mono badge">GITHUB COPILOT</span>
-                )}
-              </div>
+              <p class="built-with">
+                {project.tools.includes('copilot') ? 'Built with Claude Code · GitHub Copilot' : 'Built with Claude Code'}
+              </p>
               <div class="actions">
                 <a
-                  class="hm-button hm-button--primary"
+                  class="hm-button"
                   href={project.landing}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -121,6 +138,43 @@ const tilts = ['hm-tilt-r1', 'hm-tilt-l1', 'hm-tilt-r1'];
                   data-section="side-projects">GitHub →</a
                 >
               </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <h3 class="more-title hm-paper hm-label hm-label--mono hm-tilt-l" data-reveal>MORE ON THE TABLE</h3>
+    <div class="more-grid">
+      {
+        more.map((p, i) => (
+          <article class={`hm-paper more ${moreTilts[i]}`} data-reveal>
+            <h4>{p.name.replace('Visual', 'Visual\u200b')}</h4>
+            <p>{p.pitch}</p>
+            <div class="more__foot">
+            <p class="built-with">Built with Claude Code</p>
+            <div class="actions">
+              <a
+                class="hm-button"
+                href={p.landing}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track="side-project"
+                data-project={p.name}
+                data-link-type="landing"
+                data-section="side-projects">Page →</a
+              >
+              <a
+                class="hm-button"
+                href={p.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track="side-project"
+                data-project={p.name}
+                data-link-type="github"
+                data-section="side-projects">GitHub →</a
+              >
+            </div>
             </div>
           </article>
         ))
