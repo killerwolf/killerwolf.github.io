@@ -1,7 +1,7 @@
 # h4md1.fr v2 — proposition à valider
 
 Branche `v2-rebranding` (worktree `~/git/killerwolf.github.io-v2`), partie de `main`. Rien n'est poussé ni publié.
-Le site reste en anglais. `npm run build` passe.
+Depuis la v2b, le site existe en anglais (`/`) et en français (`/fr/`), voir §10. `npm run build` passe.
 
 ## 1. Résumé
 
@@ -46,11 +46,11 @@ Source : `gh repo list killerwolf --visibility public`, les README et les pages 
 - La carte **« This video »** de GenAI work : elle doublait la section Video.
 
 **Pas ajoutés** (à trancher, voir les questions)
-- **matter-home-desktop / Ostal** : public, mais sans page h4md1.fr, et il a sa propre marque et son propre logo.
+- ~~**matter-home-desktop / Ostal**~~ : ajouté en v2b (§10).
 - **chrome-extension-annotation-app** : a une page, mais n'est pas sur le Chrome Web Store, et rien dans l'historique ne montre un agent de code (titre de section « built with coding agents »).
 - **pdfclean**, **node-sea** (5 étoiles), **draft-to-html-previewer**, **youtube-free-pip**, **eth_new_token**, **gmx-unstaking** : sans page ou anciens.
 
-## 4. CV
+## 4. CV (dépassé : depuis la v2b, plus aucun CV sur le site public, voir §10)
 
 - **Pas de version plus récente trouvée.** J'ai cherché un fichier dont le nom contient cv, resume, curriculum ou laadhari dans `~/.claude/shared-memory`, `~/Documents`, `~/Downloads`, iCloud Drive, `~/Desktop`, `~/git` et `~/Projects`. Je n'ai trouvé que des pièces administratives, aucun CV. LinkedIn refuse les accès automatiques (code 999) ; je n'ai pas insisté.
 - Le PDF `public/cv/hamdi-laadhari-ai-engineer.pdf`, ajouté le 1/10/2026, est **gardé tel quel**. Je ne l'ai pas régénéré.
@@ -67,7 +67,7 @@ Source : `gh repo list killerwolf --visibility public`, les README et les pages 
 - **ChatWindow pas utilisé** pour GenAI work, alors que la « page recipe » le prévoit. Le design system exige de vrais échanges, et je n'en ai pas. L'app invoice (vraie facture anonymisée → texte) pourrait en fournir un.
 - **Pas d'e-mail sur le site**, alors que la recipe demande l'URL et l'e-mail en texte sélectionnable dans Contact. C'est ton choix (risque de spam).
 - **Contact** : on passe de 3 bandes à 1 bande `display` + 1 bande mono, pour respecter « un seul Headline par page ». Le contenu est le même.
-- **Langue** : le site reste en anglais. La charte permet le français pour LinkedIn et les candidatures pendant la recherche de stage ; je n'ai pas tranché pour le site.
+- **Langue** (réglé en v2b) : le site reste en anglais. La charte permet le français pour LinkedIn et les candidatures pendant la recherche de stage ; je n'ai pas tranché pour le site.
 - **Cycliste et bricoleur non utilisés** : le vélo n'est pas dans les faits approuvés. Le bricoleur n'a pas de section qui lui corresponde.
 - **Personnage** : le photographe est copié tel quel depuis le magasin d'assets du design system (sha256 identique). Les personnages déjà présents sont aussi identiques octet pour octet à ceux du design system.
 
@@ -117,15 +117,15 @@ Relevé et corrigé :
 ## 7. Questions pour Hamdi
 
 1. Tu valides la direction v2 telle qu'elle est sur les captures (oui / à retoucher) ?
-2. CV : où est la version la plus récente (chez Melchior ?) ? Faut-il aligner son titre sur « AI Engineer » et le stage sur « Applied / Forward Deployed AI Engineer » ?
+2. (réglé en v2b : plus de CV sur le site) CV : où est la version la plus récente (chez Melchior ?) ? Faut-il aligner son titre sur « AI Engineer » et le stage sur « Applied / Forward Deployed AI Engineer » ?
 3. mcp-profiler-bundle : la formule « Shipped 2025 · 5.7k installs, now superseded by Symfony AI Mate » te va ?
-4. « Currently building : an evaluation harness for prompts… and a RAG pipeline » est-il encore vrai ? Sinon, quoi mettre ?
-5. Ajouter Ostal (matter-home-desktop) ? Il faudrait d'abord une page `h4md1.fr/matter-home-desktop/` ou un lien vers le dépôt, et ton accord sur sa marque.
+4. (réglé en v2b : bloc retiré) « Currently building : an evaluation harness for prompts… and a RAG pipeline » est-il encore vrai ? Sinon, quoi mettre ?
+5. (réglé en v2b : ajouté) Ajouter Ostal (matter-home-desktop) ? Il faudrait d'abord une page `h4md1.fr/matter-home-desktop/` ou un lien vers le dépôt, et ton accord sur sa marque.
 6. Ajouter l'extension Annotation (pas sur le Store, pas faite avec un agent) ? Ou pdfclean ?
-7. Afficher ton e-mail en clair dans Contact, comme le demande le design system ?
+7. (réglé : non) Afficher ton e-mail en clair dans Contact, comme le demande le design system ?
 8. Un vrai échange (prompt et réponse) pour une ChatWindow, par exemple une facture anonymisée de l'app invoice ?
 9. Ajouter Rust aux compétences ? Ressource Utility et Ostal sont en Rust, mais le CV n'en parle pas.
-10. Garder le site en anglais, ou faire une version française pendant la recherche de stage ?
+10. (réglé en v2b : les deux) Garder le site en anglais, ou faire une version française pendant la recherche de stage ?
 
 ## 8. Captures
 
@@ -139,6 +139,66 @@ Dans `captures-v2/` (non commitées) : `avant/` (build de `main` = site en ligne
 
 ## 9. Petits écarts techniques restants
 
-- Sur mobile (≤ 480 px), la bande du nom dans la barre est à 20 px pour tenir à côté du bouton CV, alors que le design system fixe 22 px au minimum pour Dela Gothic One. Autre solution : un bouton « CV » plus court.
-- Sur mobile, au premier écran, le bandeau cookies (affiché tant qu'on n'a pas choisi) cache encore le bouton « Let's connect » ; le titre et la demande de stage restent visibles.
+- (réglé en v2b) Sur mobile (≤ 480 px), la bande du nom dans la barre est à 20 px pour tenir à côté du bouton CV, alors que le design system fixe 22 px au minimum pour Dela Gothic One. Autre solution : un bouton « CV » plus court.
+- (réglé en v2b) Sur mobile, au premier écran, le bandeau cookies (affiché tant qu'on n'a pas choisi) cache encore le bouton « Let's connect » ; le titre et la demande de stage restent visibles.
 - Une règle CSS `.tag-row` ne sert plus dans `site.css`. Elle ne gêne pas.
+
+## 10. v2b (2/12/2026) — bilingue, drapeaux, Ostal, plus de CV
+
+Décisions d'Hamdi appliquées : direction v2 validée, site en anglais **et** en français, Ostal ajouté, drapeaux pour changer de langue, pas d'e-mail en clair, bloc « Currently building » retiré, **plus aucun CV sur le site public**.
+
+**Ce qui change**
+- **Deux langues.** L'anglais reste à `/` (aucune URL ne change), le français est à `/fr/` (accueil et confidentialité). Routage i18n intégré d'Astro, sans nouvelle dépendance. Chaque composant porte son texte EN et FR.
+  - `<html lang>`, une canonique par langue, `hreflang` en/fr/x-default, `og:locale`, titre et description traduits.
+  - Les `alt`, les `aria-label` et le bandeau cookies sont traduits. La page 404 propose les deux langues. Le sitemap liste les deux versions.
+  - Typographie française : espaces insécables avant `: ; ? !`.
+  - La vidéo est en anglais ; la page FR le dit et propose une traduction de la transcription.
+- **Drapeaux** 🇬🇧 / 🇫🇷 dans la barre, en SVG (les émojis drapeaux ne s'affichent pas sous Windows).
+  - Langue active : opaque, soulignée en papier, `aria-current`. Pas de jaune.
+  - Visibles sur mobile. Changer de langue garde l'ancre (`#work` reste `#work`).
+- **CV retiré** : le PDF est supprimé, ainsi que les boutons de la barre et de Contact et l'évènement `download_cv`. Le seul appel principal est « Let's connect » (LinkedIn).
+- **GenAI work** : le bloc « Currently building » est retiré. Le collage est rééquilibré (2 cartes en haut, la 3ᵉ décalée en dessous).
+- **Ostal** (dépôt `matter-home-desktop`, public), dans Side projects, entre les 3 cartes et « More on the table ».
+  - Logotype officiel copié tel quel, capture recadrée sur le plan de la maison (mode démo).
+  - Liens : le dépôt GitHub et la dernière version (v2.0.0). Aucune page publique n'existe : h4md1.fr/matter-home-desktop/ renvoie 404.
+  - Le texte reprend uniquement le README : app domotique macOS en Rust, contrôleur de plus pour les appareils Matter déjà dans Maison, mesures, plan, automatisations, serveur et client, pas de cloud de l'éditeur.
+- **Mobile, premier écran.** La demande de stage et « Let's connect » passent juste après le titre ; l'étiquette du nom, en double avec la barre, est masquée. Le bandeau cookies est plus fin.
+  - Mesuré : le bouton reste au-dessus du bandeau à 390×844, 390×664 (Safari avec barres), 375×667 et 360×740, en EN et en FR.
+  - Sur ordinateur, le bandeau est une petite carte en bas à droite : il couvre le personnage, plus le texte.
+- **Nom dans la barre à 22 px sur mobile** (minimum du design system), à côté des drapeaux, sans débordement jusqu'à 360 px.
+- La carte de la page Confidentialité ne déborde plus sur téléphone (le bug existait déjà en v1).
+
+**Relecture Fable (1 passage, sur captures, design system et diff)**
+
+Appliqué :
+- **Hauteur Safari.** Le bouton passait sous le bandeau à 390×664. J'ai resserré le hero mobile (la demande de stage tient sur une ligne) et vérifié par mesure.
+- **Formulations FR corrigées** :
+  - « garanti la performance » (au lieu de « gardé rapides » ou « assuré la vitesse ») ;
+  - « Aucune pression » ;
+  - « à distance » et « en télétravail » ;
+  - « au croisement de l'IA générative et de la production » ;
+  - « PROJETS D'IA GÉNÉRATIVE », « applications à base de LLM », « double diplôme (MSc) » ;
+  - « Faites-lui signe » ;
+  - « mémorisé » ;
+  - « Cap sur l'IA » sur le panneau ;
+  - « dans l'app Maison d'Apple » ;
+  - la virgule de « Coureur, grimpeur et… ».
+- **Chiffres** : « 5 700 installations » au lieu de « 5,7k ». Même chiffre.
+- **Bandeau FR** : boutons « Accepter » / « Refuser », de même taille. La page Confidentialité cite le nouveau libellé.
+- **Ostal** : la capture montrait l'ancien nom « Matter Home Desktop » dans la barre de titre. Elle est recadrée sur le plan, plus lisible. Le texte est raccourci.
+
+Écarté :
+- **« Aucune espace insécable »** : faux. Elles sont dans les fichiers et dans le HTML construit (vérifié octet par octet).
+- **« cloud d'éditeur » → « cloud de fabricant »** : le README d'Ostal dit lui-même « Aucun cloud de l'éditeur ». J'ai gardé ses mots.
+- **`og:image:alt` « de software engineer à AI engineer »** : il décrit l'image, qui est en anglais.
+- **Bandes de titre sur deux lignes sur mobile** (« 12 ANS CHEZ PRISMA MEDIA », « JE CHERCHE UN STAGE »…) : c'était déjà le cas en anglais, et c'était accepté en v2.
+- **Drapeaux remplacés par des étiquettes EN / FR en DM Mono** : Hamdi a demandé des drapeaux.
+- **Zone de clic des drapeaux à 40 px de large** : impossible à 360 px avec le nom à 22 px. Elle fait 32 × 40 px, au-dessus du minimum WCAG de 24 px.
+
+**Points ouverts**
+- Le **titre FR du hero** est « De développeur à ingénieur IA ». L'étiquette, la casquette et la bande Contact gardent « AI Engineer », que les recruteurs cherchent. À confirmer.
+- **Couleurs des drapeaux** : ce sont les vraies (bleu et rouge), hors palette, et c'est voulu.
+- **Ostal n'a pas de page publique.** Une page `h4md1.fr/matter-home-desktop/` serait un plus, comme pour les autres projets.
+- **Toujours ouverts** : extension Annotation, pdfclean, projets Rust ; Rust dans les compétences.
+
+**Captures** : `captures-v2/v2b/` (non commitées). Format `<en|fr>-<desktop|mobile>-<partie>.png`, plus `*-premier-ecran.png` (avec le bandeau cookies), `*-mobile360-premier-ecran.png` et `*-1024-nav.png`.

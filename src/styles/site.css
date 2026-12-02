@@ -424,7 +424,9 @@ a { color: inherit; }
   .hero .asks { order: 2; gap: var(--space-2) var(--space-3); }
   .hero__actions { order: 3; gap: var(--space-3); }
   .hero__pitch { order: 4; }
-  .hero .ask { font-size: 12px; }
+  .hero .ask { font-size: 11px; letter-spacing: 0.06em; padding: 6px 10px; }
+  .hero { padding-top: var(--space-4); }
+  .hero h1 { gap: 6px; }
 }
 
 /* cookie banner, mobile: one short paragraph and two equal buttons, kept low and thin. */
