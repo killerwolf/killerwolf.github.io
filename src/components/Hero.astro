@@ -1,50 +1,73 @@
 ---
 import { links } from '../data/site';
+import { getLang, pick } from '../i18n';
+
+const lang = getLang(Astro.currentLocale);
+const t = pick(lang, {
+  en: {
+    from: 'From',
+    before: 'software engineer',
+    to: 'to',
+    after: 'AI engineer',
+    narrator: 'Sixteen years of code… and one plot twist.',
+    pitch: 'I spent 12 years keeping high-traffic media sites fast. Now I build with generative AI and put it into production.',
+    ask: 'OPEN TO A 6-MONTH INTERNSHIP · MAR⁠–⁠SEP 2027',
+    where: 'PARIS, EUROPE OR REMOTE',
+    connect: "Let's connect →",
+    watch: 'Watch the 55-second story',
+    alt: 'Hamdi as a cut-paper character in the blue AI Engineer cap, black hoodie, laptop under his arm',
+  },
+  fr: {
+    from: 'De',
+    before: 'développeur',
+    to: 'à',
+    after: 'ingénieur IA',
+    narrator: 'Seize ans de code… et un rebondissement.',
+    pitch:
+      'Pendant 12 ans, j’ai assuré la rapidité de sites médias à très fort trafic. Aujourd’hui, je construis avec l’IA générative et je la mets en production.',
+    ask: 'STAGE DE 6 MOIS · MARS⁠–⁠SEPT. 2027',
+    where: 'PARIS, EUROPE OU EN REMOTE',
+    connect: 'Échangeons →',
+    watch: 'Voir l’histoire en 55 secondes',
+    alt: 'Hamdi en personnage de papier découpé, casquette bleue AI Engineer, sweat noir, ordinateur sous le bras',
+  },
+});
 ---
 
 <section class="hero" id="top">
   <div class="wrap hero__grid">
     <div class="hero__copy">
       <div class="stack">
-        <p class="hm-paper hm-label hm-label--mono hm-tilt-l" data-reveal>HAMDI LAADHARI · AI ENGINEER</p>
+        <p class="hm-paper hm-label hm-label--mono hm-tilt-l hero__kicker" data-reveal>HAMDI LAADHARI · AI ENGINEER</p>
         <h1 class="hm-boil">
-          <span class="hm-paper hm-paper--red hm-label hm-label--display strip-md hm-tilt-l" data-reveal>From</span>
+          <span class="hm-paper hm-paper--red hm-label hm-label--display strip-md hm-tilt-l" data-reveal>{t.from}</span>
           <span class="hm-paper hm-label hm-label--display strip-lg hm-tilt-r1" data-reveal style="animation-delay: 0.17s"
-            >software engineer</span
+            >{t.before}</span
           >
-          <span class="hm-paper hm-paper--red hm-label hm-label--display strip-md hm-tilt-r" data-reveal style="animation-delay: 0.34s">to</span>
+          <span class="hm-paper hm-paper--red hm-label hm-label--display strip-md hm-tilt-r" data-reveal style="animation-delay: 0.34s">{t.to}</span>
           <span class="hm-paper hm-paper--blue hm-label hm-label--display strip-xl hm-tilt-l1" data-reveal style="animation-delay: 0.5s"
-            >AI engineer</span
+            >{t.after}</span
           >
         </h1>
-        <p class="narrator narrator--lg">Sixteen years of code… and one plot twist.</p>
-        <p class="hm-paper card hm-tilt-r1" data-reveal>
-          I spent 12 years keeping high-traffic media sites fast. Now I build with generative AI and put it into production.
-        </p>
+        <p class="narrator narrator--lg hero__narrator">{t.narrator}</p>
+        <p class="hm-paper card hm-tilt-r1 hero__pitch" data-reveal>{t.pitch}</p>
         <div class="asks">
-          <p class="hm-paper hm-label hm-label--mono ask hm-tilt-l1" data-reveal>OPEN TO A 6-MONTH INTERNSHIP · MAR–SEP 2027</p>
-          <p class="hm-paper hm-label hm-label--mono ask hm-tilt-r" data-reveal style="animation-delay: 0.17s">PARIS, EUROPE OR REMOTE</p>
+          <p class="hm-paper hm-label hm-label--mono ask hm-tilt-l1" data-reveal>{t.ask}</p>
+          <p class="hm-paper hm-label hm-label--mono ask hm-tilt-r" data-reveal style="animation-delay: 0.17s">{t.where}</p>
         </div>
-        <div class="actions">
+        <div class="actions hero__actions">
           <a
             class="hm-button hm-button--primary"
             href={links.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             data-track="linkedin"
-            data-section="hero">Let's connect →</a
+            data-section="hero">{t.connect}</a
           >
-          <a class="hm-button hm-button--ghost" href="#video">Watch the 55-second story</a>
+          <a class="hm-button hm-button--ghost" href="#video">{t.watch}</a>
         </div>
       </div>
     </div>
-    <img
-      class="hero__char"
-      data-mascot-slot
-      src="/assets/hamdi-ai-cap.png"
-      alt="Hamdi as a cut-paper character in the blue AI Engineer cap, black hoodie, laptop under his arm"
-      width="505"
-      height="700"
-    />
+    <img class="hero__char" data-mascot-slot src="/assets/hamdi-ai-cap.png" alt={t.alt} width="505" height="700" />
   </div>
 </section>

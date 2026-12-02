@@ -1,4 +1,6 @@
 ---
+import { getLang, pick } from '../i18n';
+
 type Tool = 'claude' | 'copilot';
 
 interface SideProject {
@@ -13,39 +15,112 @@ interface SideProject {
   alt: string;
 }
 
+const lang = getLang(Astro.currentLocale);
+
 // Pitches are the GitHub repo descriptions. Tools come from the repos: CLAUDE.md / AGENTS.md and
 // "Co-Authored-By: Claude" trailers (all three), "Co-authored-by: Copilot" trailers (WatchMe, QuickToss).
+const t = pick(lang, {
+  en: {
+    title1: 'SIDE PROJECTS,',
+    title2: 'BUILT WITH CODING AGENTS',
+    narrator: "He doesn't only write code any more. He directs agents that write it, and reviews every line.",
+    intro:
+      "I build and maintain small products with Claude Code and GitHub Copilot: specs first, agents do the typing, I review, test and ship. It's how I learn what these tools are good at, and where they need a senior engineer.",
+    builtBoth: 'Built with Claude Code · GitHub Copilot',
+    builtClaude: 'Built with Claude Code',
+    landing: 'Landing page →',
+    store: 'Chrome Web Store →',
+    page: 'Page →',
+    more: 'MORE ON THE TABLE',
+    pitches: {
+      watchme: 'A macOS menu bar app that watches running processes and tells you the moment one exits.',
+      quicktoss: "Clean out a cluttered folder the way you'd swipe through a dating app: one file at a time, left to toss, right to keep.",
+      superscroll: 'An advanced auto-scroll Chrome extension with customizable speed presets, keyboard shortcuts, and auto-pause.',
+      ressource:
+        'A lightweight Rust menu-bar utility for macOS: CPU, memory, disk and temperature, a clear verdict on each process, and optional AI advice that can run fully locally.',
+      vit: 'A zero-dependency vanilla JS picker for image focal points and crop zones, on npm. Returns pixel coordinates for your image pipeline.',
+      svi: 'A catalogue of 20 visual styles for vertical short videos, proven by 55 rendered videos. One prompt and your coding agent sets up your video studio.',
+    },
+    alts: {
+      watchme: 'Screenshot of the WatchMe landing page: "Stop checking whether it\'s finished yet."',
+      quicktoss: 'Screenshot of the QuickToss landing page: "Your Downloads folder, cleared out in one sitting."',
+      superscroll: 'Screenshot of the SuperScroll landing page: "Scroll at exactly the speed you want."',
+    },
+    ostal: {
+      kicker: 'HOME AUTOMATION · RUST · MATTER',
+      pitch:
+        'A home automation app for macOS, written in Rust. It joins the Matter devices (Thread or Wi-Fi) you already have in Apple Home as one more controller: live readings, a floor plan of the house, automations. A server runs on an always-on Mac, the client on any Mac, and there is no vendor cloud.',
+      alt: 'Ostal in demo mode: floor plan of a house with rooms, a thermometer, a smart plug and an open front door, with simulated readings',
+      releases: 'Download →',
+    },
+  },
+  fr: {
+    title1: 'SIDE PROJECTS,',
+    title2: 'CODÉS AVEC DES AGENTS',
+    narrator: 'Il n’écrit plus seulement du code. Il dirige des agents qui l’écrivent, et il relit chaque ligne.',
+    intro:
+      'Je construis et maintiens de petits produits avec Claude Code et GitHub Copilot : d’abord la spec, les agents écrivent le code, je relis, je teste et je livre. C’est comme ça que j’apprends ce que ces outils font bien, et là où il leur faut un développeur senior.',
+    builtBoth: 'Fait avec Claude Code · GitHub Copilot',
+    builtClaude: 'Fait avec Claude Code',
+    landing: 'Page du projet →',
+    store: 'Chrome Web Store →',
+    page: 'Page →',
+    more: 'ET AUSSI',
+    pitches: {
+      watchme: 'Une app de barre de menus macOS qui surveille les processus en cours et vous prévient dès que l’un d’eux se termine.',
+      quicktoss: 'Videz un dossier encombré comme on swipe sur une app de rencontre : un fichier à la fois, à gauche on jette, à droite on garde.',
+      superscroll: 'Une extension Chrome de défilement automatique avancé : vitesses prédéfinies, raccourcis clavier et pause automatique.',
+      ressource:
+        'Un utilitaire léger en Rust pour la barre de menus macOS : processeur, mémoire, disque et température, un verdict clair pour chaque processus, et des conseils d’IA en option, qui peuvent tourner entièrement en local.',
+      vit: 'Un sélecteur de point focal et de zone de recadrage en JavaScript pur, sans dépendance, publié sur npm. Il renvoie des coordonnées en pixels pour votre chaîne de traitement d’images.',
+      svi: 'Un catalogue de 20 styles visuels pour vidéos verticales courtes, éprouvés sur 55 vidéos rendues. Un seul prompt, et votre agent de code installe votre studio vidéo.',
+    },
+    alts: {
+      watchme: 'Capture de la page de WatchMe : « Stop checking whether it’s finished yet. »',
+      quicktoss: 'Capture de la page de QuickToss : « Your Downloads folder, cleared out in one sitting. »',
+      superscroll: 'Capture de la page de SuperScroll : « Scroll at exactly the speed you want. »',
+    },
+    ostal: {
+      kicker: 'DOMOTIQUE · RUST · MATTER',
+      pitch:
+        'Une app domotique pour macOS, écrite en Rust. Elle s’ajoute comme contrôleur supplémentaire aux appareils Matter (Thread ou Wi-Fi) déjà installés dans Maison d’Apple : mesures en direct, plan de la maison, automatisations. Un serveur tourne sur un Mac allumé en permanence, le client sur n’importe quel Mac, sans aucun cloud d’éditeur.',
+      alt: 'Ostal en mode démo : plan d’une maison avec ses pièces, un thermomètre, une prise connectée et la porte d’entrée ouverte, mesures simulées',
+      releases: 'Télécharger →',
+    },
+  },
+});
+
 const projects: SideProject[] = [
   {
     slug: 'watchme',
     name: 'WatchMe',
-    pitch: 'A macOS menu bar app that watches running processes and tells you the moment one exits.',
+    pitch: t.pitches.watchme,
     tools: ['claude', 'copilot'],
     landing: 'https://h4md1.fr/watchme/',
     github: 'https://github.com/killerwolf/watchme',
     shot: '/assets/side-projects/watchme.jpg',
-    alt: 'Screenshot of the WatchMe landing page: "Stop checking whether it\'s finished yet."',
+    alt: t.alts.watchme,
   },
   {
     slug: 'quicktoss',
     name: 'QuickToss',
-    pitch: "Clean out a cluttered folder the way you'd swipe through a dating app: one file at a time, left to toss, right to keep.",
+    pitch: t.pitches.quicktoss,
     tools: ['claude', 'copilot'],
     landing: 'https://h4md1.fr/QuickToss/',
     github: 'https://github.com/killerwolf/QuickToss',
     shot: '/assets/side-projects/quicktoss.jpg',
-    alt: 'Screenshot of the QuickToss landing page: "Your Downloads folder, cleared out in one sitting."',
+    alt: t.alts.quicktoss,
   },
   {
     slug: 'superscroll',
     name: 'SuperScroll',
-    pitch: 'An advanced auto-scroll Chrome extension with customizable speed presets, keyboard shortcuts, and auto-pause.',
+    pitch: t.pitches.superscroll,
     tools: ['claude'],
     landing: 'https://h4md1.fr/chrome-extension-infinite-scroll/',
     github: 'https://github.com/killerwolf/chrome-extension-infinite-scroll',
     store: 'https://chromewebstore.google.com/detail/superscroll/lelhnakechcmiefkfbmkfdkpdjjeapem',
     shot: '/assets/side-projects/superscroll.jpg',
-    alt: 'Screenshot of the SuperScroll landing page: "Scroll at exactly the speed you want."',
+    alt: t.alts.superscroll,
   },
 ];
 
@@ -54,41 +129,45 @@ const tilts = ['hm-tilt-r1', 'hm-tilt-l1', 'hm-tilt-r1'];
 const more = [
   {
     name: 'Ressource Utility',
-    pitch: 'A lightweight Rust menu-bar utility for macOS: CPU, memory, disk and temperature, a clear verdict on each process, and optional AI advice that can run fully locally.',
+    pitch: t.pitches.ressource,
     landing: 'https://h4md1.fr/ressource-utility/',
     github: 'https://github.com/killerwolf/ressource-utility',
   },
   {
     name: 'Visual Image Tool',
-    pitch: 'A zero-dependency vanilla JS picker for image focal points and crop zones, on npm. Returns pixel coordinates for your image pipeline.',
+    pitch: t.pitches.vit,
     landing: 'https://h4md1.fr/visual-image-tool/',
     github: 'https://github.com/killerwolf/visual-image-tool',
   },
   {
     name: 'StudioVisualIdentity',
-    pitch: 'A catalogue of 20 visual styles for vertical short videos, proven by 55 rendered videos. One prompt and your coding agent sets up your video studio.',
+    pitch: t.pitches.svi,
     landing: 'https://h4md1.fr/StudioVisualIdentity/',
     github: 'https://github.com/killerwolf/StudioVisualIdentity',
   },
 ];
 const moreTilts = ['hm-tilt-l1', 'hm-tilt-r1', 'hm-tilt-l1'];
+
+// Ostal (repo matter-home-desktop): its own brand, shown with its official logotype, untouched.
+// No public page exists yet, so it links to the repo and to the latest release.
+const ostal = {
+  github: 'https://github.com/killerwolf/matter-home-desktop',
+  releases: 'https://github.com/killerwolf/matter-home-desktop/releases/latest',
+};
 ---
 
 <section id="side-projects" class="sec">
   <div class="wrap">
     <h2 class="hm-headline">
-      <span class="hm-paper hm-label hm-label--display strip-lg hm-tilt-l1" data-reveal>SIDE PROJECTS,</span>
+      <span class="hm-paper hm-label hm-label--display strip-lg hm-tilt-l1" data-reveal>{t.title1}</span>
       <span class="hm-paper hm-label hm-label--display strip-lg hm-tilt-r" data-reveal style="animation-delay: 0.17s"
-        >BUILT WITH CODING AGENTS</span
+        >{t.title2}</span
       >
     </h2>
 
     <div class="side-intro">
-      <p class="narrator narrator--lg">He doesn't only write code any more. He directs agents that write it, and reviews every line.</p>
-      <p class="hm-paper card hm-tilt-l1" data-reveal>
-        I build and maintain small products with Claude Code and GitHub Copilot: specs first, agents do the typing, I review,
-        test and ship. It's how I learn what these tools are good at, and where they need a senior engineer.
-      </p>
+      <p class="narrator narrator--lg">{t.narrator}</p>
+      <p class="hm-paper card hm-tilt-l1" data-reveal>{t.intro}</p>
     </div>
 
     <div class="side-grid">
@@ -102,7 +181,7 @@ const moreTilts = ['hm-tilt-l1', 'hm-tilt-r1', 'hm-tilt-l1'];
               <h3>{project.name}</h3>
               <p>{project.pitch}</p>
               <p class="built-with">
-                {project.tools.includes('copilot') ? 'Built with Claude Code · GitHub Copilot' : 'Built with Claude Code'}
+                {project.tools.includes('copilot') ? t.builtBoth : t.builtClaude}
               </p>
               <div class="actions">
                 <a
@@ -113,7 +192,7 @@ const moreTilts = ['hm-tilt-l1', 'hm-tilt-r1', 'hm-tilt-l1'];
                   data-track="side-project"
                   data-project={project.name}
                   data-link-type="landing"
-                  data-section="side-projects">Landing page →</a
+                  data-section="side-projects">{t.landing}</a
                 >
                 {project.store && (
                   <a
@@ -124,7 +203,7 @@ const moreTilts = ['hm-tilt-l1', 'hm-tilt-r1', 'hm-tilt-l1'];
                     data-track="side-project"
                     data-project={project.name}
                     data-link-type="store"
-                    data-section="side-projects">Chrome Web Store →</a
+                    data-section="side-projects">{t.store}</a
                   >
                 )}
                 <a
@@ -144,7 +223,43 @@ const moreTilts = ['hm-tilt-l1', 'hm-tilt-r1', 'hm-tilt-l1'];
       }
     </div>
 
-    <h3 class="more-title hm-paper hm-label hm-label--mono hm-tilt-l" data-reveal>MORE ON THE TABLE</h3>
+    <article class="ostal" data-reveal>
+      <div class="hm-frame ostal__shot">
+        <img src="/assets/side-projects/ostal-plan.jpg" alt={t.ostal.alt} width="1280" height="858" loading="lazy" />
+      </div>
+      <div class="hm-paper card ostal__card hm-tilt-l1">
+        <h3 class="ostal__name">
+          <img src="/assets/side-projects/ostal-logotype.svg" alt="Ostal" width="638" height="206" loading="lazy" />
+        </h3>
+        <p class="hm-label hm-label--mono ostal__kicker">{t.ostal.kicker}</p>
+        <p>{t.ostal.pitch}</p>
+        <p class="built-with">{t.builtClaude}</p>
+        <div class="actions">
+          <a
+            class="hm-button"
+            href={ostal.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="side-project"
+            data-project="Ostal"
+            data-link-type="github"
+            data-section="side-projects">GitHub →</a
+          >
+          <a
+            class="hm-button"
+            href={ostal.releases}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="side-project"
+            data-project="Ostal"
+            data-link-type="releases"
+            data-section="side-projects">{t.ostal.releases}</a
+          >
+        </div>
+      </div>
+    </article>
+
+    <h3 class="more-title hm-paper hm-label hm-label--mono hm-tilt-l" data-reveal>{t.more}</h3>
     <div class="more-grid">
       {
         more.map((p, i) => (
@@ -152,7 +267,7 @@ const moreTilts = ['hm-tilt-l1', 'hm-tilt-r1', 'hm-tilt-l1'];
             <h4>{p.name.replace('Visual', 'Visual\u200b')}</h4>
             <p>{p.pitch}</p>
             <div class="more__foot">
-            <p class="built-with">Built with Claude Code</p>
+            <p class="built-with">{t.builtClaude}</p>
             <div class="actions">
               <a
                 class="hm-button"
@@ -162,7 +277,7 @@ const moreTilts = ['hm-tilt-l1', 'hm-tilt-r1', 'hm-tilt-l1'];
                 data-track="side-project"
                 data-project={p.name}
                 data-link-type="landing"
-                data-section="side-projects">Page →</a
+                data-section="side-projects">{t.page}</a
               >
               <a
                 class="hm-button"

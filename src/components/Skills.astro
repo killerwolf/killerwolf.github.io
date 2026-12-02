@@ -1,24 +1,48 @@
 ---
-const notes = [
-  {
-    title: 'GENAI & ML',
-    items: ['LLM APIs', 'Prompt engineering', 'Model evaluation', 'MCP servers', 'Python', 'pandas & NumPy', 'scikit-learn', 'TensorFlow & Keras', 'SQL'],
+import { getLang, pick } from '../i18n';
+
+const t = pick(getLang(Astro.currentLocale), {
+  en: {
+    title: 'SKILLS',
+    notes: [
+      {
+        title: 'GENAI & ML',
+        items: ['LLM APIs', 'Prompt engineering', 'Model evaluation', 'MCP servers', 'Python', 'pandas & NumPy', 'scikit-learn', 'TensorFlow & Keras', 'SQL'],
+      },
+      { title: 'AGENTIC CODING', items: ['Claude Code', 'GitHub Copilot'] },
+    ],
+    cards: [
+      { title: 'PRODUCTION', items: ['PHP & Symfony', 'TypeScript', 'Elasticsearch', 'Varnish', 'Redis', 'Microservices', 'REST APIs'] },
+      { title: 'SHIPPING', items: ['AWS', 'Docker', 'GitLab CI/CD', 'Ansible', 'Linux', 'Automated testing', 'Git'] },
+      { title: 'BUSINESS', items: ['AI × marketing', 'Tech leadership'] },
+      { title: 'LANGUAGES', items: ['English (TOEIC 970)', 'French', 'Arabic'] },
+    ],
   },
-  { title: 'AGENTIC CODING', items: ['Claude Code', 'GitHub Copilot'] },
-];
-const cards = [
-  { title: 'PRODUCTION', items: ['PHP & Symfony', 'TypeScript', 'Elasticsearch', 'Varnish', 'Redis', 'Microservices', 'REST APIs'] },
-  { title: 'SHIPPING', items: ['AWS', 'Docker', 'GitLab CI/CD', 'Ansible', 'Linux', 'Automated testing', 'Git'] },
-  { title: 'BUSINESS', items: ['AI × marketing', 'Tech leadership'] },
-  { title: 'LANGUAGES', items: ['English (TOEIC 970)', 'French', 'Arabic'] },
-];
+  fr: {
+    title: 'COMPÉTENCES',
+    notes: [
+      {
+        title: 'IA GÉNÉRATIVE & ML',
+        items: ['API de LLM', 'Prompt engineering', 'Évaluation de modèles', 'Serveurs MCP', 'Python', 'pandas & NumPy', 'scikit-learn', 'TensorFlow & Keras', 'SQL'],
+      },
+      { title: 'CODE AGENTIQUE', items: ['Claude Code', 'GitHub Copilot'] },
+    ],
+    cards: [
+      { title: 'PRODUCTION', items: ['PHP & Symfony', 'TypeScript', 'Elasticsearch', 'Varnish', 'Redis', 'Microservices', 'API REST'] },
+      { title: 'LIVRAISON', items: ['AWS', 'Docker', 'GitLab CI/CD', 'Ansible', 'Linux', 'Tests automatisés', 'Git'] },
+      { title: 'BUSINESS', items: ['IA × marketing', 'Leadership technique'] },
+      { title: 'LANGUES', items: ['Anglais (TOEIC 970)', 'Français', 'Arabe'] },
+    ],
+  },
+});
+const { notes, cards } = t;
 const cardTilts = ['hm-tilt-r1', 'hm-tilt-l1', 'hm-tilt-r1', 'hm-tilt-l1'];
 ---
 
 <section id="skills" class="sec">
   <div class="wrap">
     <h2 class="hm-headline">
-      <span class="hm-paper hm-label hm-label--display strip-lg hm-tilt-l1" data-reveal>SKILLS</span>
+      <span class="hm-paper hm-label hm-label--display strip-lg hm-tilt-l1" data-reveal>{t.title}</span>
     </h2>
 
     <div class="skills">
@@ -45,7 +69,7 @@ const cardTilts = ['hm-tilt-r1', 'hm-tilt-l1', 'hm-tilt-r1', 'hm-tilt-l1'];
           cards.map((group, i) => (
             <div class={`hm-paper skill-card ${cardTilts[i]}`} data-reveal>
               <h3 class="hm-label hm-label--mono">{group.title}</h3>
-              <p>{group.items.join(' · ')}</p>
+              <p>{group.items.join('\u00a0· ')}</p>
             </div>
           ))
         }

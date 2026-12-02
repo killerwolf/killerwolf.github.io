@@ -3,7 +3,8 @@ import '../styles/tokens.css';
 import '../styles/cut-paper.css';
 import '../styles/site.css';
 import CookieConsent from '../components/CookieConsent.astro';
-import { SITE_URL, meta, personJsonLd } from '../data/site';
+import { SITE_URL, metaByLang, personJsonLd } from '../data/site';
+import { getLang, localePath, LANGS } from '../i18n';
 
 interface Props {
   title?: string;
@@ -12,17 +13,22 @@ interface Props {
   indexable?: boolean;
 }
 
+const lang = getLang(Astro.currentLocale);
+const meta = metaByLang[lang];
 const {
   title = meta.title,
   description = meta.description,
   path = '/',
   indexable = true,
 } = Astro.props;
-const canonical = `${SITE_URL}${path}`;
+// `path` is the English path; each locale gets its own self-referencing canonical,
+// and indexable pages list both versions as hreflang alternates.
+const canonical = `${SITE_URL}${localePath(lang, path)}`;
+const skip = lang === 'fr' ? 'Aller au contenu' : 'Skip to content';
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -31,6 +37,11 @@ const canonical = `${SITE_URL}${path}`;
     <meta name="author" content="Hamdi Laadhari" />
     <meta name="theme-color" content="#17493b" />
     {indexable ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex" />}
+    {
+      indexable &&
+        LANGS.map((l) => <link rel="alternate" hreflang={l} href={`${SITE_URL}${localePath(l, path)}`} />)
+    }
+    {indexable && <link rel="alternate" hreflang="x-default" href={`${SITE_URL}${path}`} />}
 
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="48x48" />
@@ -43,13 +54,15 @@ const canonical = `${SITE_URL}${path}`;
 
     <meta property="og:type" content="profile" />
     <meta property="og:site_name" content="Hamdi Laadhari" />
+    <meta property="og:locale" content={meta.ogLocale} />
+    <meta property="og:locale:alternate" content={lang === 'fr' ? metaByLang.en.ogLocale : metaByLang.fr.ogLocale} />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={meta.ogTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={meta.ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Cut-paper title frame: from software engineer to AI engineer" />
+    <meta property="og:image:alt" content={meta.ogImageAlt} />
     <meta property="profile:first_name" content="Hamdi" />
     <meta property="profile:last_name" content="Laadhari" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -62,7 +75,7 @@ const canonical = `${SITE_URL}${path}`;
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body class="hm-mat">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">{skip}</a>
     <slot />
     <CookieConsent />
 
@@ -73,7 +86,6 @@ const canonical = `${SITE_URL}${path}`;
         linkedin: 'click_linkedin',
         github: 'click_github',
         devto: 'click_devto',
-        cv: 'download_cv',
         'side-project': 'click_side_project',
       };
       document.addEventListener('click', (event) => {

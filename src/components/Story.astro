@@ -1,67 +1,85 @@
 ---
+import { getLang, pick } from '../i18n';
+
+const lang = getLang(Astro.currentLocale);
+const t = pick(lang, {
+  en: {
+    ch1: 'CHAPTER 1 · 2013–2025',
+    ch1Title: '12 YEARS AT PRISMA MEDIA',
+    ch1Narrator: "He kept Gala and Harper's Bazaar fast for millions of readers. No pressure.",
+    ch1P1:
+      'As Tech Lead and technical referent for high-traffic media sites, I owned availability, latency and infrastructure cost. I rebuilt Gala.fr and Voici.fr on Symfony, Elasticsearch and Varnish, migrated on-premise infrastructure to AWS and a microservices architecture, industrialised CI/CD (Docker, GitLab CI, Ansible) across three teams and led a team of three developers.',
+    ch1P2: "Before that, 4 years at Smile building platforms for JCDecaux, Groupama AM, Yves Rocher, AFNOR, Icade and L'Équipe.",
+    ch1Alt: 'Hamdi as a cut-paper character in the paper Software Engineer cap',
+    same: 'Same road',
+    next: 'New path: AI',
+    turn: 'Then the media world started changing fast. So he took the chance to change faster.',
+    ch2: 'CHAPTER 2 · 2026–2027',
+    ch2Hand: 'AI for Marketing Strategy',
+    ch2Narrator: 'He talks to language models all day. They talk back.',
+    ch2P:
+      "I'm back in school on a double MSc: artificial intelligence at EPITA and AI for marketing strategy at EM Normandie. My focus is generative AI: LLM applications, retrieval, evaluation and the cost of running them.",
+    ch2Alt: 'Hamdi as a cut-paper character in the blue AI Engineer cap',
+  },
+  fr: {
+    ch1: 'CHAPITRE 1 · 2013–2025',
+    ch1Title: '12 ANS CHEZ PRISMA MEDIA',
+    ch1Narrator: 'Il a assuré la vitesse de Gala et de Harper’s Bazaar pour des millions de lecteurs. Sans pression.',
+    ch1P1:
+      'Tech Lead et référent technique de sites médias à fort trafic, j’étais responsable de la disponibilité, de la latence et du coût de l’infrastructure. J’ai refondu Gala.fr et Voici.fr sur Symfony, Elasticsearch et Varnish, migré l’infrastructure on-premise vers AWS et une architecture microservices, industrialisé la CI/CD (Docker, GitLab CI, Ansible) pour trois équipes et encadré une équipe de trois développeurs.',
+    ch1P2: 'Avant cela, 4 ans chez Smile à construire des plateformes pour JCDecaux, Groupama AM, Yves Rocher, l’AFNOR, Icade et L’Équipe.',
+    ch1Alt: 'Hamdi en personnage de papier découpé, casquette en papier Software Engineer',
+    same: 'Même route',
+    next: 'Nouvelle voie : l’IA',
+    turn: 'Puis le monde des médias s’est mis à changer très vite. Il en a profité pour changer plus vite encore.',
+    ch2: 'CHAPITRE 2 · 2026–2027',
+    ch2Hand: 'L’IA au service de la stratégie marketing',
+    ch2Narrator: 'Il parle à des modèles de langage toute la journée. Et ils lui répondent.',
+    ch2P:
+      'J’ai repris mes études avec un double MSc : intelligence artificielle à l’EPITA et IA pour la stratégie marketing à l’EM Normandie. Je me concentre sur l’IA générative : applications LLM, recherche documentaire (RAG), évaluation et coût d’exploitation.',
+    ch2Alt: 'Hamdi en personnage de papier découpé, casquette bleue AI Engineer',
+  },
+});
 ---
 
 <section id="story" class="sec">
   <div class="wrap">
     <div class="chapter">
       <div class="chapter__copy stack">
-        <span class="hm-paper hm-label hm-label--mono hm-tilt-l" data-reveal>CHAPTER 1 · 2013–2025</span>
+        <span class="hm-paper hm-label hm-label--mono hm-tilt-l" data-reveal>{t.ch1}</span>
         <h2 class="hm-headline">
-          <span class="hm-paper hm-label hm-label--display strip-lg hm-tilt-r1" data-reveal>12 YEARS AT PRISMA MEDIA</span>
+          <span class="hm-paper hm-label hm-label--display strip-lg hm-tilt-r1" data-reveal>{t.ch1Title}</span>
         </h2>
-        <p class="narrator">He kept Gala and Harper's Bazaar fast for millions of readers. No pressure.</p>
+        <p class="narrator">{t.ch1Narrator}</p>
         <div class="hm-paper card hm-tilt-l1" data-reveal>
-          <p>As Tech Lead and technical referent for high-traffic media sites, I owned availability, latency and infrastructure
-          cost. I rebuilt Gala.fr and Voici.fr on Symfony, Elasticsearch and Varnish, migrated on-premise infrastructure to
-          AWS and a microservices architecture, industrialised CI/CD (Docker, GitLab CI, Ansible) across three teams and led
-          a team of three developers.</p>
-          <p>Before that, 4 years at Smile building platforms for JCDecaux, Groupama AM, Yves
-          Rocher, AFNOR, Icade and L'Équipe.
-        </p></div>
+          <p>{t.ch1P1}</p>
+          <p>{t.ch1P2}</p>
+        </div>
       </div>
-      <img
-        class="chapter__char"
-        src="/assets/hamdi-software-cap.png"
-        alt="Hamdi as a cut-paper character in the paper Software Engineer cap"
-        width="505"
-        height="700"
-        loading="lazy"
-      />
+      <img class="chapter__char" src="/assets/hamdi-software-cap.png" alt={t.ch1Alt} width="505" height="700" loading="lazy" />
     </div>
 
     <div class="turn">
       <div class="signpost">
-        <span class="hm-paper hm-sign hm-sign--left hm-tilt-l" data-reveal>Same road<span class="hm-pin" aria-hidden="true"></span></span>
+        <span class="hm-paper hm-sign hm-sign--left hm-tilt-l" data-reveal>{t.same}<span class="hm-pin" aria-hidden="true"></span></span>
         <span class="hm-paper hm-paper--kraft post" aria-hidden="true"></span>
-        <span class="hm-paper hm-sign hm-tilt-r1" data-reveal style="animation-delay: 0.17s">New path: AI<span class="hm-pin" aria-hidden="true"></span></span>
+        <span class="hm-paper hm-sign hm-tilt-r1" data-reveal style="animation-delay: 0.17s">{t.next}<span class="hm-pin" aria-hidden="true"></span></span>
       </div>
-      <p class="narrator narrator--lg">Then the media world started changing fast. So he took the chance to change faster.</p>
+      <p class="narrator narrator--lg">{t.turn}</p>
     </div>
 
     <div class="chapter">
       <div class="chapter__copy stack">
-        <span class="hm-paper hm-label hm-label--mono hm-tilt-r" data-reveal>CHAPTER 2 · 2026–2027</span>
+        <span class="hm-paper hm-label hm-label--mono hm-tilt-r" data-reveal>{t.ch2}</span>
         <h2 class="hm-headline">
           <span class="hm-paper hm-paper--blue hm-label hm-label--display strip-lg hm-tilt-l1" data-reveal>MSc AIMS</span>
-          <span class="hm-paper hm-label hm-label--hand strip-hand hm-tilt-r" data-reveal style="animation-delay: 0.17s"
-            >AI for Marketing Strategy</span
-          >
+          <span class="hm-paper hm-label hm-label--hand strip-hand hm-tilt-r" data-reveal style="animation-delay: 0.17s">{t.ch2Hand}</span>
         </h2>
         <p class="hm-paper hm-paper--ink hm-label hm-label--mono hm-tilt-l" data-reveal>EPITA <span class="x">×</span> EM NORMANDIE</p>
-        <p class="narrator">He talks to language models all day. They talk back.</p>
-        <p class="hm-paper card hm-tilt-r1" data-reveal>
-          I'm back in school on a double MSc: artificial intelligence at EPITA and AI for marketing strategy at EM Normandie.
-          My focus is generative AI: LLM applications, retrieval, evaluation and the cost of running them.
-        </p>
+        <p class="narrator">{t.ch2Narrator}</p>
+        <p class="hm-paper card hm-tilt-r1" data-reveal>{t.ch2P}</p>
       </div>
-      <img
-        class="chapter__char"
-        src="/assets/hamdi-ai-cap.png"
-        alt="Hamdi as a cut-paper character in the blue AI Engineer cap"
-        width="505"
-        height="700"
-        loading="lazy"
-      />
+      <img class="chapter__char" src="/assets/hamdi-ai-cap.png" alt={t.ch2Alt} width="505" height="700" loading="lazy" />
     </div>
   </div>
 </section>

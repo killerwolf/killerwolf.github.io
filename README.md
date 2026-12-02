@@ -18,7 +18,7 @@ npm run preview
 - `src/pages/404.astro`: the not-found page (emitted as `404.html`).
 - `src/data/site.ts`: links, meta and the JSON-LD Person.
 - `src/styles/tokens.css`, `cut-paper.css`: the design kit; `site.css`: page layout.
-- `public/`: fonts, character art, video, CV, icons, `CNAME`.
+- `public/`: fonts, character art, video, icons, `CNAME`.
 
 ## Analytics
 

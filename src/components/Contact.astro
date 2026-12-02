@@ -1,23 +1,42 @@
 ---
 import { links } from '../data/site';
+import { getLang, pick } from '../i18n';
+
+const t = pick(getLang(Astro.currentLocale), {
+  en: {
+    ask: 'OPEN TO A 6-MONTH INTERNSHIP · MAR⁠–⁠SEP 2027',
+    title: 'LOOKING FOR AN INTERNSHIP',
+    role: 'APPLIED / FORWARD DEPLOYED AI ENGINEER',
+    narrator: "Say hi. He's friendly.",
+    body: "I'm looking for a 6-month end-of-studies internship, starting March 2027, where GenAI meets production: shipping LLM features, evaluating them and keeping them fast and affordable. Paris, anywhere in Europe, or remote.",
+    cta: 'Message me on LinkedIn →',
+    alt: 'Hamdi as a cut-paper character in the AI Engineer cap, waving',
+  },
+  fr: {
+    ask: 'STAGE DE 6 MOIS · MARS⁠–⁠SEPT. 2027',
+    title: 'JE CHERCHE UN STAGE',
+    role: 'APPLIED / FORWARD DEPLOYED AI ENGINEER',
+    narrator: 'Dites bonjour. Il est sympa.',
+    body: 'Je cherche un stage de fin d’études de 6 mois, à partir de mars 2027, là où l’IA générative rencontre la production : livrer des fonctionnalités à base de LLM, les évaluer, et les garder rapides et abordables. À Paris, ailleurs en Europe ou en remote.',
+    cta: 'Écrivez-moi sur LinkedIn →',
+    alt: 'Hamdi en personnage de papier découpé, casquette AI Engineer, qui fait coucou',
+  },
+});
 ---
 
 <section id="contact" class="sec contact" data-mascot-hide>
   <div class="wrap contact__grid">
     <div class="contact__copy">
       <div class="stack">
-        <p class="hm-paper hm-label hm-label--mono hm-tilt-l" data-reveal>OPEN TO A 6-MONTH INTERNSHIP · MAR–SEP 2027</p>
+        <p class="hm-paper hm-label hm-label--mono hm-tilt-l" data-reveal>{t.ask}</p>
         <h2 class="contact__title">
-          <span class="hm-paper hm-label hm-label--display strip-lg hm-tilt-r" data-reveal>LOOKING FOR AN INTERNSHIP</span>
+          <span class="hm-paper hm-label hm-label--display strip-lg hm-tilt-r" data-reveal>{t.title}</span>
           <span class="hm-paper hm-paper--ink hm-label hm-label--mono hm-tilt-l1" data-reveal style="animation-delay: 0.17s"
-            >APPLIED / FORWARD DEPLOYED AI ENGINEER</span
+            >{t.role}</span
           >
         </h2>
-        <p class="narrator narrator--lg">Say hi. He's friendly.</p>
-        <p class="hm-paper card hm-tilt-l1" data-reveal>
-          I'm looking for a 6-month end-of-studies internship, starting March 2027, where GenAI meets production: shipping
-          LLM features, evaluating them and keeping them fast and affordable. Paris, anywhere in Europe, or remote.
-        </p>
+        <p class="narrator narrator--lg">{t.narrator}</p>
+        <p class="hm-paper card hm-tilt-l1" data-reveal>{t.body}</p>
         <div class="actions">
           <a
             class="hm-button hm-button--primary"
@@ -25,21 +44,11 @@ import { links } from '../data/site';
             target="_blank"
             rel="noopener noreferrer"
             data-track="linkedin"
-            data-section="contact">Message me on LinkedIn →</a
-          >
-          <a class="hm-button" href={links.cv} target="_blank" rel="noopener" data-track="cv" data-section="contact"
-            >Download CV</a
+            data-section="contact">{t.cta}</a
           >
         </div>
       </div>
     </div>
-    <img
-      class="contact__char"
-      src="/assets/hamdi-ai-cap-waving.png"
-      alt="Hamdi as a cut-paper character in the AI Engineer cap, waving"
-      width="672"
-      height="700"
-      loading="lazy"
-    />
+    <img class="contact__char" src="/assets/hamdi-ai-cap-waving.png" alt={t.alt} width="672" height="700" loading="lazy" />
   </div>
 </section>

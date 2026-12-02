@@ -1,5 +1,8 @@
 ---
 import { links } from '../data/site';
+import { getLang, localePath } from '../i18n';
+
+const lang = getLang(Astro.currentLocale);
 ---
 
 <footer class="footer hm-mat hm-mat--deep">
@@ -14,6 +17,6 @@ import { links } from '../data/site';
     <span class="sep" aria-hidden="true">·</span>
     <a href={links.devto} target="_blank" rel="noopener noreferrer" data-track="devto" data-section="footer">dev.to</a>
     <span class="sep" aria-hidden="true">·</span>
-    <a href={links.privacy}>Privacy</a>
+    <a href={localePath(lang, links.privacy)}>{lang === 'fr' ? 'Confidentialité' : 'Privacy'}</a>
   </div>
 </footer>

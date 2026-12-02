@@ -372,7 +372,7 @@ a { color: inherit; }
 
 @media (max-width: 480px) {
   .nav__inner { gap: var(--space-3); }
-  .nav__name { font-size: 20px; padding: 6px 8px; }
+  .nav__name { padding: 6px 8px; }
   .nav .hm-button { padding: 10px 10px; }
   .notes { width: 100%; }
 }
@@ -395,3 +395,98 @@ a { color: inherit; }
   .bring-grid .checks li { width: min(100%, 580px); }
   .bring-strip .hm-label { white-space: nowrap; font-size: 28px; }
 }
+
+/* ---------- v2b: language flags, no CV, Ostal, mobile first screen ---------- */
+
+/* nav: name · links · flags. The flags replace the CV button; they stay visible on mobile. */
+.nav__end { display: flex; align-items: center; flex: none; }
+.langs { display: flex; align-items: center; gap: var(--space-1); }
+.lang {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 8px 6px;
+  border-bottom: 3px solid transparent; opacity: 0.7; transition: opacity 0.15s steps(2, jump-end);
+}
+.lang svg { display: block; width: 27px; height: 18px; box-shadow: 0 0 0 1px rgba(16, 35, 29, 0.6); }
+.lang:hover { opacity: 1; }
+.lang[aria-current='page'] { opacity: 1; border-bottom-color: var(--paper); }
+.lang:focus-visible { outline: 3px solid var(--paper); outline-offset: 0; }
+@media (max-width: 480px) {
+  .nav__name { font-size: 22px; padding: 6px 8px; }
+  .lang { min-width: 36px; padding-inline: 4px; }
+}
+
+/* hero, mobile: the ask and the LinkedIn button come right after the title, so they are on the
+   first screen even with the cookie banner open. The duplicate name label (already in the nav) goes. */
+@media (max-width: 760px) {
+  .hero { padding-top: var(--space-5); }
+  .hero__kicker { display: none; }
+  .hero__copy .stack { gap: var(--space-4); }
+  .hero__narrator { order: 1; font-size: 22px; }
+  .hero .asks { order: 2; gap: var(--space-2) var(--space-3); }
+  .hero__actions { order: 3; gap: var(--space-3); }
+  .hero__pitch { order: 4; }
+  .hero .ask { font-size: 12px; }
+}
+
+/* cookie banner, mobile: one short paragraph and two equal buttons, kept low and thin. */
+@media (max-width: 640px) {
+  .consent { inset-block-end: 0; }
+  .consent__card { width: 100%; padding: var(--space-2) var(--space-3) var(--space-3); box-shadow: 0 -4px 0 rgba(0, 0, 0, 0.18); }
+  .consent__title { display: none; }
+  .consent__more { display: none; }
+  .consent__copy { font-size: 12px; line-height: 1.4; }
+  .consent .hm-button { padding: 8px var(--space-2); font-size: 11px; letter-spacing: 0.04em; white-space: normal; text-align: center; }
+}
+
+/* work: two projects stacked beside the featured card, no empty slot */
+@media (min-width: 821px) {
+  .project--feature { grid-column: 1 / span 7; grid-row: 1; }
+  .project--two { grid-column: 8 / span 5; grid-row: 1; margin-top: 40px; }
+  .project--three { grid-column: 5 / span 6; grid-row: 2; margin-top: -16px; z-index: 2; }
+}
+
+/* Ostal: its own brand, shown with its official logotype on paper next to a demo screenshot */
+.ostal { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-6); align-items: center; margin-top: var(--space-8); }
+.ostal__shot { transform: rotate(0.6deg); }
+.ostal__card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); max-width: none; padding: var(--space-5); margin-left: -48px; position: relative; z-index: 1; }
+.ostal__name { margin: 0; }
+.ostal__name img { display: block; width: auto; height: 52px; }
+.ostal__kicker { padding: 0; color: var(--ink-soft); }
+.ostal__card p:not(.ostal__kicker) { font: 400 14px/1.6 var(--font-mono); }
+.ostal__card .actions { gap: var(--space-3); padding-top: var(--space-1); }
+.ostal__card .hm-button { padding: 11px var(--space-3); font-size: 12px; }
+@media (max-width: 820px) {
+  .ostal { grid-template-columns: 1fr; gap: 0; margin-top: var(--space-6); }
+  .ostal__shot img { max-height: 200px; object-fit: cover; object-position: left top; }
+  .ostal__card { margin: -18px var(--space-3) 0; padding: var(--space-4); }
+  .ostal__name img { height: 40px; }
+}
+@media (max-width: 640px) {
+  .ostal__card { margin-inline: 0; padding: var(--space-3) var(--space-4) var(--space-4); gap: var(--space-2); }
+  .ostal__card p:not(.ostal__kicker) { font-size: 13px; line-height: 1.5; }
+  .ostal__card .hm-button { padding: 9px 8px; font-size: 11px; letter-spacing: 0.04em; }
+}
+
+/* cookie banner, wider screens: a compact card in the bottom-right corner, over the character,
+   never over the hero copy and its LinkedIn button */
+@media (min-width: 641px) {
+  .consent { justify-content: flex-end; inset-inline: var(--space-4); inset-block-end: var(--space-4); }
+  .consent__card { width: min(440px, 100%); padding: var(--space-4); }
+  .consent__copy { font-size: 13px; line-height: 1.5; }
+  .consent__actions { flex-wrap: wrap; }
+  .consent .hm-button { padding: 10px var(--space-3); font-size: 12px; }
+}
+
+/* FR: « INGÉNIEUR IA » is longer than « AI ENGINEER »; keep it on one strip */
+.hero h1 .strip-xl:lang(fr) { white-space: nowrap; font-size: clamp(30px, 7.6vw, 64px); }
+
+/* very narrow phones (≤ 380 px): name at 22 px and both flags still fit on one line */
+@media (max-width: 380px) {
+  .nav .wrap { width: calc(100% - 2 * var(--space-3)); }
+  .nav__inner { gap: var(--space-1); }
+  .nav__name { padding: 6px 6px; }
+  .langs { gap: 0; }
+  .lang { min-width: 32px; padding-inline: 2px; }
+}
+
+/* privacy page: the card never runs past a phone screen (it did in v1 too) */
+.prose .card { max-width: min(66ch, 100%); overflow-wrap: break-word; }

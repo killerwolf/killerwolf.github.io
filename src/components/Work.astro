@@ -1,49 +1,67 @@
 ---
 // Repo URLs, the invoice homepage and the skills sentence come from github.com/killerwolf (gh repo view).
+import { getLang, pick } from '../i18n';
+
+const t = pick(getLang(Astro.currentLocale), {
+  en: {
+    title: 'GENAI WORK',
+    mcpStatus: 'SHIPPED 2025 · 5.7K INSTALLS',
+    mcp: "An MCP server that gives AI coding agents read access to Symfony's profiler data, so they debug with real request timings and queries. I released it in March 2025, before Symfony had an official way to do this; Symfony AI Mate now covers it. 5.7k installs on Packagist.",
+    live: 'LIVE',
+    invoiceTitle: 'AI INVOICE TRANSCRIPTION',
+    invoice: 'Drop in JPG invoices, get clean text back. A Next.js app that transcribes invoices with Mistral AI, in batches.',
+    tryIt: 'Try it →',
+    skillsTitle: 'CLAUDE CODE SKILLS',
+    skills: 'Claude Code skills I use day to day, packaged as a plugin marketplace so each one can be installed on its own.',
+  },
+  fr: {
+    title: 'PROJETS IA GÉNÉRATIVE',
+    mcpStatus: 'SORTI EN 2025 · 5,7K INSTALLATIONS',
+    mcp: 'Un serveur MCP qui donne aux agents de code IA un accès en lecture aux données du profiler Symfony : ils déboguent avec les vrais temps de requête et les vraies requêtes SQL. Je l’ai publié en mars 2025, avant que Symfony ne propose une solution officielle ; Symfony AI Mate le fait désormais. 5,7k installations sur Packagist.',
+    live: 'EN LIGNE',
+    invoiceTitle: 'TRANSCRIPTION DE FACTURES PAR IA',
+    invoice: 'Déposez des factures en JPG, récupérez un texte propre. Une app Next.js qui transcrit les factures par lots avec Mistral AI.',
+    tryIt: 'Essayer →',
+    skillsTitle: 'SKILLS CLAUDE CODE',
+    skills: 'Les skills Claude Code que j’utilise au quotidien, regroupés en marketplace de plugins pour pouvoir les installer un par un.',
+  },
+});
 ---
 
 <section id="work" class="sec">
   <div class="wrap">
     <h2 class="hm-headline">
-      <span class="hm-paper hm-label hm-label--display strip-lg hm-tilt-r1" data-reveal>GENAI WORK</span>
+      <span class="hm-paper hm-label hm-label--display strip-lg hm-tilt-r1" data-reveal>{t.title}</span>
     </h2>
 
     <div class="work-grid">
       <article class="hm-paper card project project--feature hm-tilt-l1" data-reveal>
-        <span class="hm-paper hm-paper--sm hm-paper--ink status" style="--hm-tilt: -1.4deg">SHIPPED 2025 · 5.7K INSTALLS</span>
+        <span class="hm-paper hm-paper--sm hm-paper--ink status" style="--hm-tilt: -1.4deg">{t.mcpStatus}</span>
         <h3>MCP-PROFILER-BUNDLE</h3>
-        <p>
-          An MCP server that gives AI coding agents read access to Symfony's profiler data, so they debug with real request
-          timings and queries. I released it in March 2025, before Symfony had an official way to do this; Symfony AI Mate
-          now covers it. 5.7k installs on Packagist.
-        </p>
+        <p>{t.mcp}</p>
         <div class="actions">
           <a class="hm-button" href="https://github.com/killerwolf/mcp-profiler-bundle" target="_blank" rel="noopener noreferrer">GitHub →</a>
         </div>
       </article>
 
       <article class="hm-paper card project project--two hm-tilt-r1" data-reveal>
-        <span class="hm-paper hm-paper--sm hm-paper--ink status" style="--hm-tilt: 1.4deg">LIVE</span>
-        <h3>AI INVOICE TRANSCRIPTION</h3>
-        <p>Drop in JPG invoices, get clean text back. A Next.js app that transcribes invoices with Mistral AI, in batches.</p>
+        <span class="hm-paper hm-paper--sm hm-paper--ink status" style="--hm-tilt: 1.4deg">{t.live}</span>
+        <h3>{t.invoiceTitle}</h3>
+        <p>{t.invoice}</p>
         <div class="actions">
-          <a class="hm-button hm-button--primary" href="https://ai-invoice-transcribe.h4md1.fr" target="_blank" rel="noopener noreferrer">Try it →</a>
+          <a class="hm-button hm-button--primary" href="https://ai-invoice-transcribe.h4md1.fr" target="_blank" rel="noopener noreferrer">{t.tryIt}</a>
           <a class="hm-button" href="https://github.com/killerwolf/invoice-ai" target="_blank" rel="noopener noreferrer">GitHub →</a>
         </div>
       </article>
 
       <article class="hm-paper card project project--three hm-tilt-l1" data-reveal>
-        <span class="hm-paper hm-paper--sm hm-paper--ink status" style="--hm-tilt: -1.4deg">LIVE</span>
-        <h3>CLAUDE CODE SKILLS</h3>
-        <p>Claude Code skills I use day to day, packaged as a plugin marketplace so each one can be installed on its own.</p>
+        <span class="hm-paper hm-paper--sm hm-paper--ink status" style="--hm-tilt: -1.4deg">{t.live}</span>
+        <h3>{t.skillsTitle}</h3>
+        <p>{t.skills}</p>
         <div class="actions">
           <a class="hm-button" href="https://github.com/killerwolf/skills" target="_blank" rel="noopener noreferrer">GitHub →</a>
         </div>
       </article>
-      <div class="hm-paper card building hm-tilt-r1" data-reveal>
-        <span class="hm-paper hm-label hm-label--mono hm-tilt-l" data-reveal>CURRENTLY BUILDING</span>
-        <p>An evaluation harness for prompts (cost and p95 latency per variant) and a RAG pipeline with a cost model.</p>
-      </div>
     </div>
   </div>
 </section>
