@@ -4,11 +4,16 @@
  * Each landing page adds, just before </body>:
  *   <div id="h4md1-apps"></div><script src="https://h4md1.fr/apps-nav.js" defer></script>
  * To add or rename an app, edit APPS below: every page picks it up.
- * No dependency, no tracker. Styles live in a Shadow DOM so they cannot leak
+ * No dependency. Also loads ga-consent.js (Google Analytics, opt-in banner only). Styles live in a Shadow DOM so they cannot leak
  * into (or be broken by) the host page; font and colour are inherited from it.
  */
 (function () {
   'use strict';
+  // Analytics with consent banner, shared by every landing page that loads this nav.
+  var ga = document.createElement('script');
+  ga.src = 'https://h4md1.fr/ga-consent.js';
+  ga.defer = true;
+  document.head.appendChild(ga);
   var ORIGIN = 'https://h4md1.fr';
   var ICONS = 'https://h4md1.fr/';
   // Simplified marks from Simple Icons (CC0), 24x24, drawn in currentColor.
