@@ -1,9 +1,8 @@
-/* Agents-build overlay. Pieces only change through opacity / scale / clip-path (no layout shift). */
+/* Agents-build overlay. Secondary pieces only change through opacity / scale / clip-path (no layout
+   shift); indexed text is never hidden, only marked from above. */
 .ab-host { position: relative; }
 /* animation: none keeps the site's own pop-in from shrinking a piece while it is measured. */
 .ab-hide { opacity: 0 !important; animation: none !important; }
-.ab-ch { opacity: 0; }
-.ab-ch.on { opacity: 1; }
 
 /* Wireframe and cursors live in page coordinates, above the sticky nav (50), below the cookie banner (60). */
 .ab-layer {
@@ -19,6 +18,13 @@
     rgba(16, 35, 29, 0.3);
 }
 .ab-ph.is-active { border: 2px solid var(--ab-c, var(--paper)); }
+/* Over visible text the wireframe is an outline only, so the text stays readable. */
+.ab-ph--line { background: none; }
+
+.ab-frame, .ab-glow, .ab-line { position: absolute; left: 0; top: 0; box-sizing: border-box; transform-origin: 0 0; will-change: transform, opacity; }
+.ab-frame { border: 2px solid var(--ab-c); opacity: 0; }
+.ab-glow { background: var(--ab-c); opacity: 0.28; }
+.ab-line { background: var(--ab-c); box-shadow: var(--shadow-info); }
 
 .ab-cursor { position: absolute; left: 0; top: 0; will-change: transform; display: flex; align-items: flex-start; gap: 2px; }
 .ab-cursor svg { width: 20px; height: 24px; filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.3)); flex: none; }
@@ -52,9 +58,9 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ab-layer, .ab-dock { display: none !important; }
-  .ab-hide, .ab-ch { opacity: 1 !important; }
+  .ab-hide { opacity: 1 !important; }
 }
 @media print {
   .ab-layer, .ab-dock { display: none !important; }
-  .ab-hide, .ab-ch { opacity: 1 !important; }
+  .ab-hide { opacity: 1 !important; }
 }
