@@ -13,12 +13,14 @@ import Contact from './Contact.astro';
 import Footer from './Footer.astro';
 import Mascot from './Mascot.astro';
 import AgentsBuild from './AgentsBuild.astro';
+import AgentsBuildPre from './AgentsBuildPre.astro';
 
 // The agents-build overlay plays on the default (English) home only.
 const withAgents = Astro.currentLocale !== 'fr';
 ---
 
 <Base>
+  {withAgents && <AgentsBuildPre />}
   <Nav />
   <main id="main">
     <Hero />

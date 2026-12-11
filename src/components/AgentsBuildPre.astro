@@ -1,0 +1,30 @@
+---
+// First paint guard for the agents-build overlay (English home only). On a first visit, without
+// reduced motion, it hides the pieces the agents will build, so they never flash before the
+// script takes over. Fail-safe: if the script has not started after 3 s, everything shows.
+import { preHideCss } from '../scripts/agents-build-pieces';
+const css = preHideCss();
+---
+
+<style is:inline set:html={css}></style>
+<script is:inline>
+  (function () {
+    try {
+      var d = document.documentElement;
+      var nav = performance.getEntriesByType('navigation')[0];
+      if (
+        matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        localStorage.getItem('h4md1.agentsBuild.seen') === '1' ||
+        location.hash ||
+        window.scrollY > 10 ||
+        (nav && nav.type === 'back_forward')
+      )
+        return;
+      d.classList.add('ab-pre');
+      d.dataset.abAuto = '1';
+      setTimeout(function () {
+        if (!window.__abRun) d.classList.remove('ab-pre');
+      }, 3000);
+    } catch (e) {}
+  })();
+</script>
