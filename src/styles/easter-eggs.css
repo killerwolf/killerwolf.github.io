@@ -1,5 +1,24 @@
 /* Mascot → cinema mode. Curtains close (transform), the story video plays, curtains open on close. */
-.cin-trigger { cursor: pointer; }
+.cin-trigger { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: scale 0.18s ease, filter 0.18s ease; }
+/* Hint: hover / focus lifts the figure with a yellow paper outline; a press pushes it in. */
+.cin-trigger:hover, .cin-trigger:focus-visible {
+  scale: 1.035;
+  filter: drop-shadow(3px 0 0 var(--yellow)) drop-shadow(-3px 0 0 var(--yellow)) drop-shadow(0 3px 0 var(--yellow)) drop-shadow(0 -3px 0 var(--yellow));
+}
+.cin-trigger:hover { animation: cin-wiggle 0.5s ease-in-out 1; }
+.cin-trigger:active { scale: 0.97; }
+.cin-nudge { animation: cin-wiggle 0.6s ease-in-out 3 0.2s; }
+@keyframes cin-wiggle { 0%, 100% { rotate: 0deg; } 25% { rotate: -2deg; } 75% { rotate: 2deg; } }
+
+.cin-tag {
+  position: fixed; left: 0; top: 0; z-index: 45; pointer-events: none; white-space: nowrap;
+  font: 500 12px/1 var(--font-mono); letter-spacing: 0.04em; padding: 6px 9px;
+  color: var(--ink); background: var(--yellow); box-shadow: var(--shadow-button);
+  opacity: 0; transition: opacity 0.2s ease;
+}
+.cin-tag.is-on { opacity: 1; }
+.cin-tag--badge.is-on { animation: cin-pulse 1.4s ease-in-out infinite; }
+@keyframes cin-pulse { 0%, 100% { scale: 1; } 50% { scale: 1.12; } }
 .has-mascot .mascot__body.cin-trigger { pointer-events: auto; }
 .mascot.is-away .mascot__body.cin-trigger { pointer-events: none; }
 .cin-trigger:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
@@ -35,8 +54,11 @@ html.cin-open { overflow: hidden; }
 .cin.is-playing .cin__close { opacity: 1; }
 .cin__close:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 
-/* Reduced motion: a plain fade to black, no sliding curtains. */
+/* Reduced motion: a plain fade to black, no sliding curtains; the hints stay static. */
 @media (prefers-reduced-motion: reduce) {
+  .cin-trigger, .cin-tag { transition: none; }
+  .cin-trigger:hover, .cin-nudge, .cin-tag--badge.is-on { animation: none; }
+  .cin-trigger:hover, .cin-trigger:focus-visible, .cin-trigger:active { scale: none; }
   .cin__curtain { transform: none; opacity: 0; transition: opacity 0.3s linear; }
   .cin.is-closed .cin__curtain { transform: none; opacity: 1; }
 }

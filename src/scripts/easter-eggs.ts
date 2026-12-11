@@ -45,6 +45,7 @@ export function initStoryCinema(css: string): void {
   const open = (from: HTMLElement) => {
     if (overlay) return;
     opener = from;
+    hint.done();
     const o = document.createElement('div');
     overlay = o;
     o.className = 'cin';
@@ -115,6 +116,8 @@ export function initStoryCinema(css: string): void {
     });
   };
 
+  const hint = initStoryHint(triggers);
+
   for (const el of triggers) {
     el.classList.add('cin-trigger');
     el.setAttribute('role', 'button');
@@ -135,4 +138,95 @@ export function initStoryCinema(css: string): void {
     new MutationObserver(sync).observe(mascot, { attributes: true, attributeFilter: ['class'] });
     sync();
   }
+}
+
+/**
+ * A hint that the mascot can be clicked. Mouse: on hover (or keyboard focus) the figure lifts and
+ * gets a yellow paper outline, and a small "▶ my story" tag follows it. Touch screens (no hover): a
+ * "▶ tap me" badge appears once, a few seconds after the page is built, and goes at the first touch.
+ * Only transform / opacity / filter on fixed or absolute elements: no layout shift.
+ */
+const HINT_KEY = 'h4md1.storyHint.seen';
+function initStoryHint(triggers: HTMLElement[]): { done: () => void } {
+  const tag = document.createElement('span');
+  tag.className = 'cin-tag';
+  tag.setAttribute('aria-hidden', 'true');
+  document.body.append(tag);
+  let target: HTMLElement | null = null;
+  let raf = 0;
+
+  // The mascot moves with the scroll, so the tag follows it frame by frame while shown.
+  const follow = () => {
+    if (!target) return;
+    const r = target.getBoundingClientRect();
+    const away = target.closest('.mascot')?.classList.contains('is-away');
+    tag.classList.toggle('is-on', !!r.width && !away);
+    // Just above the cap, kept inside the window.
+    const x = Math.min(Math.max(8, r.left + r.width * 0.5 - tag.offsetWidth / 2), window.innerWidth - tag.offsetWidth - 8);
+    const y = Math.min(Math.max(8, r.top - tag.offsetHeight - 6), window.innerHeight - tag.offsetHeight - 8);
+    tag.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+    raf = requestAnimationFrame(follow);
+  };
+  const show = (el: HTMLElement, text: string, badge = false) => {
+    tag.textContent = text;
+    tag.classList.toggle('cin-tag--badge', badge);
+    target = el;
+    cancelAnimationFrame(raf);
+    follow();
+  };
+  const hide = () => {
+    target = null;
+    cancelAnimationFrame(raf);
+    tag.classList.remove('is-on', 'cin-tag--badge');
+  };
+  const seen = () => {
+    try {
+      return localStorage.getItem(HINT_KEY) === '1';
+    } catch {
+      return true;
+    }
+  };
+  const done = () => {
+    hide();
+    try {
+      localStorage.setItem(HINT_KEY, '1');
+    } catch {
+      /* private mode */
+    }
+  };
+
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+  for (const el of triggers) {
+    el.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && show(el, '▶ my story'));
+    el.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && target === el && hide());
+    el.addEventListener('focus', () => el.matches(':focus-visible') && show(el, '▶ my story'));
+    el.addEventListener('blur', () => target === el && hide());
+  }
+
+  // Touch screens: one badge, once, after the page is built (the agents overlay is gone).
+  if (!canHover.matches && !seen()) {
+    const visible = () => triggers.find((el) => {
+      const r = el.getBoundingClientRect();
+      return (
+        r.width > 0 && r.bottom > 0 && r.top < window.innerHeight - 140 && r.right > 40 && r.left < window.innerWidth - 40 &&
+        getComputedStyle(el).visibility !== 'hidden' && !el.closest('.mascot')?.classList.contains('is-away')
+      );
+    });
+    let tries = 0;
+    const tryShow = () => {
+      if (seen() || target) return;
+      const el = visible();
+      if (el && !document.querySelector('.ab-layer') && !document.querySelector('.cin')) {
+        show(el, '▶ tap me', true);
+        el.classList.add('cin-nudge');
+        const stop = () => {
+          el.classList.remove('cin-nudge');
+          done();
+        };
+        window.addEventListener('pointerdown', stop, { once: true, capture: true });
+      } else if (++tries < 60) window.setTimeout(tryShow, 1500); // e.g. the mascot is still off screen
+    };
+    window.setTimeout(tryShow, 4000);
+  }
+  return { done };
 }
