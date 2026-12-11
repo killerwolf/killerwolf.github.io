@@ -59,6 +59,6 @@ const sels = (p: Piece) => (p.sel === '@portrait' ? PORTRAIT : [p.sel]);
 export function preHideCss(): string {
   const all = PIECES.filter((p) => p.phoneAgent !== undefined).flatMap(sels);
   const wide = PIECES.filter((p) => p.phoneAgent === undefined).flatMap(sels);
-  const rule = (list: string[]) => `${list.map((s) => `.ab-pre ${s}`).join(',')}{opacity:0!important}`;
+  const rule = (list: string[]) => `${list.map((s) => `.ab-pre ${s}`).join(',')}{opacity:0!important;animation:none!important}`;
   return `${rule(all)}@media (min-width:760px){${rule(wide)}}`;
 }
