@@ -379,6 +379,20 @@ export function initAgentsBuild(): void {
   });
   reduce.addEventListener?.('change', () => reduce.matches && abort?.());
 
+  // Konami code (↑ ↑ ↓ ↓ ← → ← → B A) replays the build, like the Replay button.
+  const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
+  let typed: string[] = [];
+  window.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement | null;
+    if (t?.closest('input, textarea, select, [contenteditable]')) return;
+    typed = [...typed, e.key.toLowerCase()].slice(-KONAMI.length);
+    if (abort || typed.join() !== KONAMI.join()) return;
+    typed = [];
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    // Next tick, so this very keydown does not count as the visitor interrupting the replay.
+    window.setTimeout(play, 0);
+  });
+
   // Autoplay only when the first-paint guard decided so (first visit, top of page, no reduced motion).
   // Fonts change the layout, so wait for them (at most 0.8 s, the pieces stay hidden meanwhile).
   if (root.dataset.abAuto === '1' && !reduce.matches) {
