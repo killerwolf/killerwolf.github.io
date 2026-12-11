@@ -1,21 +1,21 @@
 // "This page is built by agents": a scripted, optional illustration on the English home.
-// The pieces of the page start as a wireframe; invented agents (cursors) come and build each
-// one: the paper strip is cut in, its text typed, buttons dropped, the portrait painted.
+// A wireframe sketches the page; invented agents (cursors) come and build each piece: indexed
+// text stays visible and gets a frame and a filling underline (SEO: never hidden), while secondary
+// pieces (nav links, flags, buttons, portrait) drop in or are painted.
 // Nothing runs for real: no model, no network call, no data except one localStorage flag.
 // One requestAnimationFrame loop; elements only change through opacity / scale / clip-path,
 // so their boxes never move (no layout shift). Any visitor action shows the finished page.
 
 // Styles ride with the script (inlined as text) so pages without the overlay carry none of them.
 import css from '../styles/agents-build.css?inline';
-import { AGENTS, PHONE_AGENTS, PIECES, PORTRAIT, type Piece } from './agents-build-pieces';
+import { AGENTS, PHONE_AGENTS, PIECES, PORTRAIT, selectorsOf, type Piece } from './agents-build-pieces';
 
 const KEY = 'h4md1.agentsBuild.seen';
 const PHONE_MAX = 760;
 
 type Tween = { t0: number; d: number; fn: (k: number) => void; res: () => void; rej: (e: unknown) => void };
 type Agent = { el: HTMLElement; chip: HTMLElement; name: string; bg: string; x: number; y: number };
-type TextRun = { node: Text; spans: HTMLElement[] };
-type Built = { el: HTMLElement; def: Piece; ph?: HTMLElement; texts?: TextRun[] };
+type Built = { el: HTMLElement; def: Piece; ph?: HTMLElement };
 
 class Abort extends Error {}
 
@@ -101,36 +101,29 @@ export function initAgentsBuild(): void {
     const pieces: Built[] = [];
     const guarded: HTMLElement[] = [];
     for (const def of PIECES) {
-      const all = def.sel === '@portrait' ? PORTRAIT : [def.sel];
-      all.forEach((s) => document.querySelectorAll<HTMLElement>(s).forEach((el) => guarded.push(el)));
+      if (def.kind !== 'mark')
+        selectorsOf(def).forEach((s) => document.querySelectorAll<HTMLElement>(s).forEach((el) => guarded.push(el)));
       const sel = def.sel === '@portrait' ? portrait : def.sel;
       if (!sel || agentOf(def) === undefined) continue;
       document.querySelectorAll<HTMLElement>(sel).forEach((el) => {
         if (el.getClientRects().length) pieces.push({ el, def });
       });
     }
-    pieces.forEach((p) => p.el.classList.add('ab-hide'));
+    pieces.forEach((p) => p.def.kind !== 'mark' && p.el.classList.add('ab-hide'));
     root.classList.remove('ab-pre');
 
-    const restoreText = (p: Built) => {
-      p.texts?.forEach(({ node, spans }) => {
-        spans[0]?.before(node);
-        spans.forEach((s) => s.remove());
-      });
-      p.texts = undefined;
-    };
     // Unhide: also drop the site's own pop-in class, so it does not replay over the build.
     const unhide = (el: HTMLElement) => {
       el.classList.remove('ab-hide', 'hm-pop');
       if (el.hasAttribute('data-reveal')) el.classList.add('is-in');
     };
     const show = (p: Built) => {
-      restoreText(p);
+      p.ph?.remove();
+      if (p.def.kind === 'mark') return; // never touched
       unhide(p.el);
       p.el.style.removeProperty('clip-path');
       p.el.style.removeProperty('scale');
       p.el.style.removeProperty('opacity');
-      p.ph?.remove();
     };
 
     // ---------- overlay: wireframe blocks and cursors, in page coordinates ----------
@@ -138,13 +131,26 @@ export function initAgentsBuild(): void {
     layer.className = 'ab-layer';
     layer.setAttribute('aria-hidden', 'true');
     document.body.append(layer);
+    // Layout box in page coordinates. Offsets ignore transforms, so the site's own pop-in
+    // (a scale animation) cannot shrink a piece while it is measured. The fixed mascot is
+    // positioned by transform, so it is measured as painted.
     const docRect = (el: HTMLElement) => {
-      const r = el.getBoundingClientRect();
-      return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height };
+      if (el.closest('.mascot')) {
+        const r = el.getBoundingClientRect();
+        return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height };
+      }
+      let x = 0;
+      let y = 0;
+      for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) {
+        x += n.offsetLeft;
+        y += n.offsetTop;
+      }
+      return { x, y, w: el.offsetWidth, h: el.offsetHeight };
     };
     const inView = (el: HTMLElement) => {
-      const r = el.getBoundingClientRect();
-      return r.bottom > 0 && r.top < window.innerHeight - 8;
+      const r = docRect(el);
+      const top = r.y - window.scrollY;
+      return top + r.h > 0 && top < window.innerHeight - 8;
     };
 
     const place = (c: Agent, x: number, y: number) => {
@@ -179,7 +185,7 @@ export function initAgentsBuild(): void {
       list.forEach((p) => {
         const r = docRect(p.el);
         const ph = document.createElement('div');
-        ph.className = 'ab-ph';
+        ph.className = p.def.kind === 'mark' ? 'ab-ph ab-ph--line' : 'ab-ph';
         ph.style.cssText = `width:${r.w}px;height:${r.h}px;transform:translate3d(${r.x}px,${r.y}px,0);opacity:0`;
         layer.append(ph);
         p.ph = ph;
@@ -198,39 +204,13 @@ export function initAgentsBuild(): void {
       );
     };
 
-    // Text: every character (or word, for long copy) wrapped so it can be typed in place.
-    const splitText = (p: Built) => {
-      const walker = document.createTreeWalker(p.el, NodeFilter.SHOW_TEXT);
-      const nodes: Text[] = [];
-      while (walker.nextNode()) nodes.push(walker.currentNode as Text);
-      const total = nodes.reduce((n, t) => n + t.data.length, 0);
-      const byWord = total > 170;
-      p.texts = [];
-      for (const node of nodes) {
-        if (!node.data.trim()) continue;
-        const parts = byWord ? node.data.split(/(\s+)/).filter(Boolean) : Array.from(node.data);
-        const spans = parts.map((s) => {
-          const span = document.createElement('span');
-          span.className = 'ab-ch';
-          span.textContent = s;
-          return span;
-        });
-        node.before(...spans);
-        node.remove();
-        p.texts.push({ node, spans });
-      }
-      return p.texts.flatMap((t) => t.spans);
-    };
-    const typeIn = async (p: Built, c: Agent, units: HTMLElement[]) => {
-      const d = Math.min(1500, Math.max(500, units.length * (units.length > 60 ? 22 : 40)));
-      let shown = 0;
-      await tween(d, (k) => {
-        const n = Math.round(units.length * k);
-        for (; shown < n; shown++) units[shown].classList.add('on');
-        const last = units[Math.max(0, n - 1)]?.getBoundingClientRect();
-        if (last) place(c, last.right + window.scrollX - 2, last.top + window.scrollY + last.height * 0.6);
-      });
-      restoreText(p);
+    // Marks drawn over visible text, kept until the outro.
+    const box = (cls: string, r: { x: number; y: number; w: number; h: number }, color: string) => {
+      const el = document.createElement('div');
+      el.className = cls;
+      el.style.cssText = `width:${r.w}px;height:${r.h}px;--ab-c:${color}`;
+      layer.append(el);
+      return el;
     };
 
     const build = async (p: Built, c: Agent) => {
@@ -247,19 +227,34 @@ export function initAgentsBuild(): void {
         const ph = p.ph;
         if (ph) tween(300, (k) => (ph.style.opacity = String(1 - k))).then(() => ph.remove(), () => {});
       };
-      if (p.def.kind === 'strip' || p.def.kind === 'type') {
-        const units = splitText(p);
-        unhide(el);
-        if (p.def.kind === 'strip') {
-          // The paper is cut in from the left, then the words are typed on it.
-          await tween(420, (k) => {
-            el.style.clipPath = `inset(-12px ${((1 - ease(k)) * 100).toFixed(2)}% -12px -12px)`;
-            place(c, r.x + r.w * ease(k), c.y);
-          });
-          el.style.removeProperty('clip-path');
-        }
+      if (p.def.kind === 'mark') {
+        // The text is already there: frame it, then fill a highlight and an underline across it.
+        const pad = 4;
+        const fr = { x: r.x - pad, y: r.y - pad, w: r.w + pad * 2, h: r.h + pad * 2 };
+        const frame = box('ab-frame', fr, c.bg);
+        const glow = box('ab-glow', fr, c.bg);
+        const line = box('ab-line', { x: fr.x, y: fr.y + fr.h + 3, w: fr.w, h: 4 }, c.bg);
+        const at = (el2: HTMLElement, x: number, y: number, sx: number, sy = 1) =>
+          (el2.style.transform = `translate3d(${x}px,${y}px,0) scale(${sx},${sy})`);
+        at(glow, fr.x, fr.y, 0);
+        at(line, fr.x, fr.y + fr.h + 3, 0);
         fadePh();
-        await typeIn(p, c, units);
+        await tween(300, (k) => {
+          const e = ease(k);
+          at(frame, fr.x, fr.y, Math.max(0.02, e), Math.max(0.08, Math.min(1, e * 1.6)));
+          frame.style.opacity = String(Math.min(1, k * 3));
+        });
+        const d = Math.min(1300, Math.max(550, r.w * 1.4));
+        await tween(d, (k) => {
+          const e = ease(k);
+          at(glow, fr.x, fr.y, e);
+          at(line, fr.x, fr.y + fr.h + 3, e);
+          place(c, fr.x + fr.w * e, fr.y + fr.h - 6);
+        });
+        tween(400, (k) => {
+          frame.style.opacity = String(1 - k);
+          glow.style.opacity = String(0.28 * (1 - k));
+        }).then(() => (frame.remove(), glow.remove()), () => {});
       } else if (p.def.kind === 'pop') {
         el.style.opacity = '0';
         unhide(el);
@@ -321,6 +316,8 @@ export function initAgentsBuild(): void {
         phase2.forEach(show);
       }
 
+      const lines = [...layer.querySelectorAll<HTMLElement>('.ab-line')];
+      tween(700, (k) => lines.forEach((l) => (l.style.opacity = String(1 - k)))).catch(() => {});
       crew.forEach((c, i) => {
         say(c, 'done');
         moveTo(c, window.innerWidth - 80 - i * 40, window.scrollY - 60, 1000).catch(() => {});
