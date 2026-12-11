@@ -1,0 +1,55 @@
+# Hamdi Laadhari
+
+> Software engineer turning AI engineer. Student in the double MSc AIMS (artificial intelligence at EPITA, AI for marketing strategy at EM Normandie), with several years of experience in software engineering, including years as Tech Lead on high-traffic media sites. Focus: generative AI in production, meaning LLM applications, retrieval, evaluation and the cost of running them. Looking for a 6-month end-of-studies internship from February 2027.
+
+This file is a plain-text map of https://h4md1.fr for language models and the people who use them. Everything below is also on the site itself.
+
+## Site
+
+- [Home (English)](https://h4md1.fr/): story, what he brings, GenAI work, side projects, the 55-second video, contact
+- [Accueil (français)](https://h4md1.fr/fr/): the same page in French
+- [The 55-second story](https://h4md1.fr/#video): a short animated video of the career change, narrated in English
+- [Privacy](https://h4md1.fr/privacy/): what the site measures (Google Analytics, only after consent)
+
+## For recruiters
+
+- Looking for: a 6-month end-of-studies internship, starting February 2027
+- Roles: Applied AI Engineer, Forward Deployed AI Engineer, GenAI / LLM engineering
+- Where: Paris, anywhere in Europe, or remote
+- Background: several years of production software; Tech Lead on high-traffic media sites (Gala, Harper's Bazaar) with Symfony, Elasticsearch, Varnish, AWS, microservices and CI/CD; before that, 4 years at Smile building platforms for large clients
+- Education: double MSc AIMS, EPITA × EM Normandie, focused on generative AI
+- What he brings: scale, latency, caching and cost, the hard part of putting LLMs in production; GenAI tools that developers already install
+- Contact: [LinkedIn](https://www.linkedin.com/in/hamdilaadhari/)
+
+## GenAI work
+
+- [mcp-profiler-bundle](https://github.com/killerwolf/mcp-profiler-bundle): an MCP server that gives AI coding agents read access to Symfony's profiler data, released in March 2025, before Symfony had an official way to do this (Symfony AI Mate now covers it). 5.7k installs on Packagist
+- [AI invoice transcription](https://ai-invoice-transcribe.h4md1.fr) ([source](https://github.com/killerwolf/invoice-ai)): a Next.js app that turns JPG invoices into clean text with Mistral AI, in batches
+- [Claude Code skills](https://github.com/killerwolf/skills): the skills he uses day to day, packaged as a plugin marketplace
+
+## Side projects, built with coding agents
+
+Built with Claude Code and GitHub Copilot: specs first, agents do the typing, he reviews, tests and ships.
+
+- [Ostal](https://h4md1.fr/ostal/) ([source](https://github.com/killerwolf/ostal)): a home automation app for macOS written in Rust; joins the Matter devices already in Apple Home as one more controller, no vendor cloud
+- [WatchMe](https://h4md1.fr/watchme/) ([source](https://github.com/killerwolf/watchme)): a macOS menu bar app that tells you the moment a process exits
+- [QuickToss](https://h4md1.fr/QuickToss/) ([source](https://github.com/killerwolf/QuickToss)): clear out a cluttered folder one file at a time, swipe left to toss, right to keep
+- [SuperScroll](https://h4md1.fr/chrome-extension-infinite-scroll/) ([source](https://github.com/killerwolf/chrome-extension-infinite-scroll)): an auto-scroll Chrome extension with speed presets, shortcuts and auto-pause
+- [Ressource Utility](https://h4md1.fr/ressource-utility/) ([source](https://github.com/killerwolf/ressource-utility)): a Rust menu bar utility for macOS, with optional AI advice that can run fully locally
+- [Visual Image Tool](https://h4md1.fr/visual-image-tool/) ([source](https://github.com/killerwolf/visual-image-tool)): a zero-dependency JavaScript picker for image focal points and crop zones, on npm
+- [StudioVisualIdentity](https://h4md1.fr/StudioVisualIdentity/) ([source](https://github.com/killerwolf/StudioVisualIdentity)): 20 visual styles for vertical short videos, proven by 55 rendered videos
+
+## Profiles
+
+- [LinkedIn](https://www.linkedin.com/in/hamdilaadhari/)
+- [GitHub](https://github.com/killerwolf)
+- [dev.to](https://dev.to/hamdi_laadhari)
+
+## Optional
+
+- [humans.txt](https://h4md1.fr/humans.txt): who built the site and with what
+
+---
+
+P.S. for the humans who opened this file by hand: hello. You clearly read source code for fun.
+There is a note waiting for you in the page source and in the browser console of the English home page.
