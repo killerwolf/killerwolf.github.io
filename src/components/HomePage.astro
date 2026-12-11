@@ -17,9 +17,18 @@ import AgentsBuildPre from './AgentsBuildPre.astro';
 
 // The agents-build overlay plays on the default (English) home only.
 const withAgents = Astro.currentLocale !== 'fr';
+
+// A note for people who read page sources (English home only): a breadcrumb to the easter eggs.
+const sourceNote = `<!--
+  Hello, source reader.
+  Once a web developer, always a web developer: I couldn't resist leaving a note in here.
+  This page is static HTML built with Astro, plus a few kilobytes of vanilla JS.
+  Psst: the mascot has a story. The console has a word for you too.
+-->`;
 ---
 
 <Base>
+  {withAgents && <Fragment slot="head-top" set:html={sourceNote} />}
   {withAgents && <AgentsBuildPre />}
   <Nav />
   <main id="main">

@@ -1,10 +1,12 @@
 ---
-// Optional "the page is built by agents" overlay on the Hero (English home only).
-// Scripted illustration: invented agents, no network call, no data. The Hero stays readable
-// underneath; any visitor action stops it. Logic: src/scripts/agents-build.ts
+// English home only: the optional "the page is built by agents" overlay and the small easter
+// eggs (console note, Konami replay, mascot story). Scripted, no network call, no data.
+// Logic: src/scripts/agents-build.ts and src/scripts/easter-eggs.ts
 ---
 
 <script>
   import { initAgentsBuild } from '../scripts/agents-build';
+  import { initConsoleNote } from '../scripts/easter-eggs';
   initAgentsBuild();
+  initConsoleNote();
 </script>
