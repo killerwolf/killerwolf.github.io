@@ -1,0 +1,26 @@
+/* TEAM */
+  Site owner, developer, cut-paper art director: Hamdi Laadhari
+  Role: AI engineer in the making (MSc AIMS, EPITA × EM Normandie)
+  Site: https://h4md1.fr
+  LinkedIn: https://www.linkedin.com/in/hamdilaadhari/
+  GitHub: https://github.com/killerwolf
+  Based in: Paris
+
+/* THANKS */
+  Claude Code and GitHub Copilot, the coding agents that did much of the typing.
+  Every line they wrote was reviewed by a human.
+  And you, for reading a humans.txt. Very few people do.
+
+/* SITE */
+  Last update: 2026/12/11
+  Language: English (default), French
+  Doctype: HTML5
+  Standards: HTML5, CSS3, ES2022, WCAG 2.1 (aimed for)
+  Components: Astro 7 (static output), vanilla JavaScript, no front-end framework
+  Fonts: Dela Gothic One, Kalam, DM Mono (self-hosted)
+  Hosting: GitHub Pages
+  Analytics: Google Analytics, only after you say yes
+  Style: cut paper, stop motion, a green cutting mat
+
+/* EASTER EGGS */
+  There are a few on the English home page. The mascot has a story.
