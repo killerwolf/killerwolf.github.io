@@ -1,6 +1,7 @@
 /* Agents-build overlay. Pieces only change through opacity / scale / clip-path (no layout shift). */
 .ab-host { position: relative; }
-.ab-hide { opacity: 0 !important; }
+/* animation: none keeps the site's own pop-in from shrinking a piece while it is measured. */
+.ab-hide { opacity: 0 !important; animation: none !important; }
 .ab-ch { opacity: 0; }
 .ab-ch.on { opacity: 1; }
 

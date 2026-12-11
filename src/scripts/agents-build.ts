@@ -119,13 +119,17 @@ export function initAgentsBuild(): void {
       });
       p.texts = undefined;
     };
+    // Unhide: also drop the site's own pop-in class, so it does not replay over the build.
+    const unhide = (el: HTMLElement) => {
+      el.classList.remove('ab-hide', 'hm-pop');
+      if (el.hasAttribute('data-reveal')) el.classList.add('is-in');
+    };
     const show = (p: Built) => {
       restoreText(p);
-      p.el.classList.remove('ab-hide');
+      unhide(p.el);
       p.el.style.removeProperty('clip-path');
       p.el.style.removeProperty('scale');
       p.el.style.removeProperty('opacity');
-      if (p.el.hasAttribute('data-reveal')) p.el.classList.add('is-in');
       p.ph?.remove();
     };
 
@@ -181,11 +185,17 @@ export function initAgentsBuild(): void {
         p.ph = ph;
       });
       say(by, 'sketching wireframe');
-      const step = Math.min(90, 900 / Math.max(1, list.length));
-      await Promise.all(
-        list.map((p, i) => wait(i * step).then(() => tween(260, (k) => (p.ph!.style.opacity = String(k))))),
+      // A fast cascade (~0.5 s); the agents start building meanwhile, so a block already being
+      // built is left alone.
+      const step = Math.min(30, 350 / Math.max(1, list.length));
+      const total = (list.length - 1) * step + 150;
+      await tween(total, (k) =>
+        list.forEach((p, i) => {
+          if (p.ph && !p.ph.classList.contains('is-active')) {
+            p.ph.style.opacity = String(Math.min(1, Math.max(0, (k * total - i * step) / 150)));
+          }
+        }),
       );
-      await wait(250);
     };
 
     // Text: every character (or word, for long copy) wrapped so it can be typed in place.
@@ -230,6 +240,7 @@ export function initAgentsBuild(): void {
       if (p.ph) {
         p.ph.style.setProperty('--ab-c', c.bg);
         p.ph.classList.add('is-active');
+        p.ph.style.opacity = '1';
       }
       const el = p.el;
       const fadePh = () => {
@@ -238,8 +249,7 @@ export function initAgentsBuild(): void {
       };
       if (p.def.kind === 'strip' || p.def.kind === 'type') {
         const units = splitText(p);
-        el.classList.remove('ab-hide');
-        if (el.hasAttribute('data-reveal')) el.classList.add('is-in');
+        unhide(el);
         if (p.def.kind === 'strip') {
           // The paper is cut in from the left, then the words are typed on it.
           await tween(420, (k) => {
@@ -252,8 +262,7 @@ export function initAgentsBuild(): void {
         await typeIn(p, c, units);
       } else if (p.def.kind === 'pop') {
         el.style.opacity = '0';
-        el.classList.remove('ab-hide');
-        if (el.hasAttribute('data-reveal')) el.classList.add('is-in');
+        unhide(el);
         fadePh();
         await tween(420, (k) => {
           el.style.opacity = String(Math.min(1, k * 3));
@@ -262,7 +271,7 @@ export function initAgentsBuild(): void {
       } else {
         // paint: revealed bottom-up, the cursor sweeping along the wet edge.
         el.style.clipPath = 'inset(100% 0 0 0)';
-        el.classList.remove('ab-hide');
+        unhide(el);
         fadePh();
         await tween(1600, (k) => {
           const e = ease(k);
@@ -277,7 +286,7 @@ export function initAgentsBuild(): void {
     const runCrew = (list: Built[]) =>
       Promise.all(
         crew.map(async (c, i) => {
-          await wait(i * 180);
+          await wait(i * 120);
           for (const p of list.filter((q) => agentOf(q.def) === i)) await build(p, c);
         }),
       );
@@ -291,7 +300,7 @@ export function initAgentsBuild(): void {
       const phase1 = pieces.filter((p) => p.def.phase === 1);
       phase1.filter((p) => !inView(p.el)).forEach(show);
       const now1 = phase1.filter((p) => inView(p.el));
-      await sketch(now1, crew[0]);
+      sketch(now1, crew[0]).catch(() => {});
       await runCrew(now1);
 
       const story = document.querySelector<HTMLElement>('#story');
@@ -303,7 +312,7 @@ export function initAgentsBuild(): void {
         await scrollTo(docRect(story).y - navH, 1300);
         phase2.filter((p) => !inView(p.el)).forEach(show);
         const now2 = phase2.filter((p) => inView(p.el));
-        await sketch(now2, crew[0]);
+        sketch(now2, crew[0]).catch(() => {});
         await runCrew(now2);
         await wait(700);
         crew.forEach((c) => say(c, 'back to the top'));
@@ -374,10 +383,10 @@ export function initAgentsBuild(): void {
   reduce.addEventListener?.('change', () => reduce.matches && abort?.());
 
   // Autoplay only when the first-paint guard decided so (first visit, top of page, no reduced motion).
-  // Fonts change the layout, so wait for them (at most 1.2 s, the pieces stay hidden meanwhile).
+  // Fonts change the layout, so wait for them (at most 0.8 s, the pieces stay hidden meanwhile).
   if (root.dataset.abAuto === '1' && !reduce.matches) {
     const fonts = document.fonts?.ready ?? Promise.resolve();
-    Promise.race([fonts, new Promise((r) => window.setTimeout(r, 1200))]).then(() => {
+    Promise.race([fonts, new Promise((r) => window.setTimeout(r, 800))]).then(() => {
       if (window.scrollY < 10 && !reduce.matches) play();
       else {
         root.classList.remove('ab-pre');
