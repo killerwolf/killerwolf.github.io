@@ -6,7 +6,9 @@
 
 <script>
   import { initAgentsBuild } from '../scripts/agents-build';
-  import { initConsoleNote } from '../scripts/easter-eggs';
+  import { initConsoleNote, initStoryCinema } from '../scripts/easter-eggs';
+  import cinemaCss from '../styles/easter-eggs.css?inline';
   initAgentsBuild();
   initConsoleNote();
+  initStoryCinema(cinemaCss);
 </script>
