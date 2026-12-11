@@ -1,21 +1,23 @@
 // "This page is built by agents": a scripted, optional illustration on the English home.
-// A wireframe sketches the page; invented agents (cursors) come and build each piece: indexed
-// text stays visible and gets a frame and a filling underline (SEO: never hidden), while secondary
-// pieces (nav links, flags, buttons, portrait) drop in or are painted.
+// A wireframe sketches the page; invented agents (cursors) come and build each piece: paper strips
+// cut in and their text typed, buttons dropped, the portrait painted. On the automatic first visit
+// the headline stays visible from the first paint (LCP) and is only marked (frame + underline);
+// on a Replay it is built like the rest.
 // Nothing runs for real: no model, no network call, no data except one localStorage flag.
 // One requestAnimationFrame loop; elements only change through opacity / scale / clip-path,
 // so their boxes never move (no layout shift). Any visitor action shows the finished page.
 
 // Styles ride with the script (inlined as text) so pages without the overlay carry none of them.
 import css from '../styles/agents-build.css?inline';
-import { AGENTS, PHONE_AGENTS, PIECES, PORTRAIT, selectorsOf, type Piece } from './agents-build-pieces';
+import { AGENTS, PHONE_AGENTS, PIECES, PORTRAIT, selectorsOf, type Kind, type Piece } from './agents-build-pieces';
 
 const KEY = 'h4md1.agentsBuild.seen';
 const PHONE_MAX = 760;
 
 type Tween = { t0: number; d: number; fn: (k: number) => void; res: () => void; rej: (e: unknown) => void };
 type Agent = { el: HTMLElement; chip: HTMLElement; name: string; bg: string; x: number; y: number };
-type Built = { el: HTMLElement; def: Piece; ph?: HTMLElement };
+type TextRun = { node: Text; spans: HTMLElement[] };
+type Built = { el: HTMLElement; def: Piece; kind: Kind; ph?: HTMLElement; texts?: TextRun[] };
 
 class Abort extends Error {}
 
@@ -63,7 +65,8 @@ export function initAgentsBuild(): void {
     replayBtn.hidden = reduce.matches;
   };
 
-  function play() {
+  // auto = the automatic first visit (headline kept visible); false = Replay / Konami (all rebuilt).
+  function play(auto = false) {
     if (abort || reduce.matches) return;
     markSeen();
     const phone = window.innerWidth < PHONE_MAX;
@@ -101,15 +104,15 @@ export function initAgentsBuild(): void {
     const pieces: Built[] = [];
     const guarded: HTMLElement[] = [];
     for (const def of PIECES) {
-      if (def.kind !== 'mark')
-        selectorsOf(def).forEach((s) => document.querySelectorAll<HTMLElement>(s).forEach((el) => guarded.push(el)));
+      selectorsOf(def).forEach((s) => document.querySelectorAll<HTMLElement>(s).forEach((el) => guarded.push(el)));
       const sel = def.sel === '@portrait' ? portrait : def.sel;
       if (!sel || agentOf(def) === undefined) continue;
+      const kind: Kind = auto && def.keep ? 'mark' : def.kind;
       document.querySelectorAll<HTMLElement>(sel).forEach((el) => {
-        if (el.getClientRects().length) pieces.push({ el, def });
+        if (el.getClientRects().length) pieces.push({ el, def, kind });
       });
     }
-    pieces.forEach((p) => p.def.kind !== 'mark' && p.el.classList.add('ab-hide'));
+    pieces.forEach((p) => p.kind !== 'mark' && p.el.classList.add('ab-hide'));
     root.classList.remove('ab-pre');
 
     // Unhide: also drop the site's own pop-in class, so it does not replay over the build.
@@ -117,9 +120,17 @@ export function initAgentsBuild(): void {
       el.classList.remove('ab-hide', 'hm-pop');
       if (el.hasAttribute('data-reveal')) el.classList.add('is-in');
     };
+    const restoreText = (p: Built) => {
+      p.texts?.forEach(({ node, spans }) => {
+        spans[0]?.before(node);
+        spans.forEach((s) => s.remove());
+      });
+      p.texts = undefined;
+    };
     const show = (p: Built) => {
       p.ph?.remove();
-      if (p.def.kind === 'mark') return; // never touched
+      if (p.kind === 'mark') return; // never touched
+      restoreText(p);
       unhide(p.el);
       p.el.style.removeProperty('clip-path');
       p.el.style.removeProperty('scale');
@@ -185,7 +196,7 @@ export function initAgentsBuild(): void {
       list.forEach((p) => {
         const r = docRect(p.el);
         const ph = document.createElement('div');
-        ph.className = p.def.kind === 'mark' ? 'ab-ph ab-ph--line' : 'ab-ph';
+        ph.className = p.kind === 'mark' ? 'ab-ph ab-ph--line' : 'ab-ph';
         ph.style.cssText = `width:${r.w}px;height:${r.h}px;transform:translate3d(${r.x}px,${r.y}px,0);opacity:0`;
         layer.append(ph);
         p.ph = ph;
@@ -202,6 +213,41 @@ export function initAgentsBuild(): void {
           }
         }),
       );
+    };
+
+    // Text: every character (or word, for long copy) wrapped so it can be typed in place.
+    const splitText = (p: Built) => {
+      const walker = document.createTreeWalker(p.el, NodeFilter.SHOW_TEXT);
+      const nodes: Text[] = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+      const total = nodes.reduce((n, t) => n + t.data.length, 0);
+      const byWord = total > 170;
+      p.texts = [];
+      for (const node of nodes) {
+        if (!node.data.trim()) continue;
+        const parts = byWord ? node.data.split(/(\s+)/).filter(Boolean) : Array.from(node.data);
+        const spans = parts.map((s) => {
+          const span = document.createElement('span');
+          span.className = 'ab-ch';
+          span.textContent = s;
+          return span;
+        });
+        node.before(...spans);
+        node.remove();
+        p.texts.push({ node, spans });
+      }
+      return p.texts.flatMap((t) => t.spans);
+    };
+    const typeIn = async (p: Built, c: Agent, units: HTMLElement[]) => {
+      const d = Math.min(1500, Math.max(500, units.length * (units.length > 60 ? 22 : 40)));
+      let shown = 0;
+      await tween(d, (k) => {
+        const n = Math.round(units.length * k);
+        for (; shown < n; shown++) units[shown].classList.add('on');
+        const last = units[Math.max(0, n - 1)]?.getBoundingClientRect();
+        if (last) place(c, last.right + window.scrollX - 2, last.top + window.scrollY + last.height * 0.6);
+      });
+      restoreText(p);
     };
 
     // Marks drawn over visible text, kept until the outro.
@@ -227,7 +273,20 @@ export function initAgentsBuild(): void {
         const ph = p.ph;
         if (ph) tween(300, (k) => (ph.style.opacity = String(1 - k))).then(() => ph.remove(), () => {});
       };
-      if (p.def.kind === 'mark') {
+      if (p.kind === 'strip' || p.kind === 'type') {
+        const units = splitText(p);
+        unhide(el);
+        if (p.kind === 'strip') {
+          // The paper is cut in from the left, then the words are typed on it.
+          await tween(420, (k) => {
+            el.style.clipPath = `inset(-12px ${((1 - ease(k)) * 100).toFixed(2)}% -12px -12px)`;
+            place(c, r.x + r.w * ease(k), c.y);
+          });
+          el.style.removeProperty('clip-path');
+        }
+        fadePh();
+        await typeIn(p, c, units);
+      } else if (p.kind === 'mark') {
         // The text is already there: frame it, then fill a highlight and an underline across it.
         const pad = 4;
         const fr = { x: r.x - pad, y: r.y - pad, w: r.w + pad * 2, h: r.h + pad * 2 };
@@ -255,7 +314,7 @@ export function initAgentsBuild(): void {
           frame.style.opacity = String(1 - k);
           glow.style.opacity = String(0.28 * (1 - k));
         }).then(() => (frame.remove(), glow.remove()), () => {});
-      } else if (p.def.kind === 'pop') {
+      } else if (p.kind === 'pop') {
         el.style.opacity = '0';
         unhide(el);
         fadePh();
@@ -388,9 +447,12 @@ export function initAgentsBuild(): void {
     typed = [...typed, e.key.toLowerCase()].slice(-KONAMI.length);
     if (abort || typed.join() !== KONAMI.join()) return;
     typed = [];
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    // Next tick, so this very keydown does not count as the visitor interrupting the replay.
-    window.setTimeout(play, 0);
+    // The arrow keys may still be smooth-scrolling the page: let that settle, back to the top, then
+    // start (later than this keydown, so it does not count as interrupting the replay).
+    window.setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      play();
+    }, 350);
   });
 
   // Autoplay only when the first-paint guard decided so (first visit, top of page, no reduced motion).
@@ -398,7 +460,7 @@ export function initAgentsBuild(): void {
   if (root.dataset.abAuto === '1' && !reduce.matches) {
     const fonts = document.fonts?.ready ?? Promise.resolve();
     Promise.race([fonts, new Promise((r) => window.setTimeout(r, 800))]).then(() => {
-      if (window.scrollY < 10 && !reduce.matches) play();
+      if (window.scrollY < 10 && !reduce.matches) play(true);
       else {
         root.classList.remove('ab-pre');
         showIdle();
