@@ -12,6 +12,10 @@ import Skills from './Skills.astro';
 import Contact from './Contact.astro';
 import Footer from './Footer.astro';
 import Mascot from './Mascot.astro';
+import AgentsBuild from './AgentsBuild.astro';
+
+// The agents-build overlay plays on the default (English) home only.
+const withAgents = Astro.currentLocale !== 'fr';
 ---
 
 <Base>
@@ -28,4 +32,5 @@ import Mascot from './Mascot.astro';
   </main>
   <Footer />
   <Mascot />
+  {withAgents && <AgentsBuild />}
 </Base>

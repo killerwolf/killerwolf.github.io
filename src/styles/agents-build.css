@@ -1,0 +1,52 @@
+/* Agents-build overlay on the Hero. Everything moves with transform / opacity only. */
+.ab-host { position: relative; }
+.ab-layer {
+  position: absolute; inset: 0; z-index: 30; pointer-events: none; overflow: hidden;
+  opacity: 0; transition: opacity 0.4s ease;
+}
+.ab-layer.is-on { opacity: 1; }
+
+.ab-cursor { position: absolute; left: 0; top: 0; will-change: transform; display: flex; align-items: flex-start; gap: 2px; }
+.ab-cursor svg { width: 20px; height: 24px; filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.3)); flex: none; }
+.ab-chip {
+  margin-top: 16px; padding: 3px 7px; white-space: nowrap;
+  font: 500 11px/1.3 var(--font-mono); letter-spacing: 0.02em;
+  box-shadow: var(--shadow-info);
+}
+
+.ab-box {
+  position: absolute; left: 0; top: 0; transform-origin: 0 0; opacity: 0;
+  border: 2px dashed currentColor; will-change: transform, opacity;
+}
+.ab-tick {
+  position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity;
+  font: 700 18px/1 var(--font-hand); color: var(--ink); background: var(--yellow);
+  padding: 2px 6px; box-shadow: var(--shadow-info);
+}
+
+.ab-dock {
+  position: absolute; right: var(--space-4); top: var(--space-3); z-index: 31;
+  display: flex; align-items: center; gap: var(--space-3);
+  font: 400 11px/1.4 var(--font-mono); color: var(--mat-muted);
+}
+.ab-dock button {
+  pointer-events: auto; cursor: pointer; border: 0;
+  font: 500 12px/1 var(--font-mono); letter-spacing: 0.04em;
+  padding: 7px 10px; color: var(--ink); background: var(--paper); box-shadow: var(--shadow-button);
+}
+.ab-dock button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.ab-short { display: none; }
+.ab-replay[hidden], .ab-skip[hidden], .ab-note[hidden] { display: none; }
+.ab-replay { background: transparent !important; color: var(--mat-muted) !important; box-shadow: none !important; text-decoration: underline; padding: 4px 0 !important; }
+
+@media (max-width: 760px) {
+  .ab-dock { right: var(--space-3); top: var(--space-2); }
+  .ab-dock { font-size: 10px; gap: var(--space-2); }
+  .ab-long { display: none; }
+  .ab-short { display: inline; }
+  .ab-chip { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-layer, .ab-dock { display: none !important; }
+}
+@media print { .ab-layer, .ab-dock { display: none !important; } }
