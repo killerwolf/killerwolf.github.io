@@ -1,317 +1,391 @@
+// "This page is built by agents": a scripted, optional illustration on the English home.
+// The pieces of the page start as a wireframe; invented agents (cursors) come and build each
+// one: the paper strip is cut in, its text typed, buttons dropped, the portrait painted.
+// Nothing runs for real: no model, no network call, no data except one localStorage flag.
+// One requestAnimationFrame loop; elements only change through opacity / scale / clip-path,
+// so their boxes never move (no layout shift). Any visitor action shows the finished page.
+
 // Styles ride with the script (inlined as text) so pages without the overlay carry none of them.
 import css from '../styles/agents-build.css?inline';
-
-// "This page is built by agents": a scripted, optional illustration on top of the Hero.
-// The agents are invented and nothing runs: no model, no network call, no stored data
-// except one localStorage flag so it only plays by itself on the first visit.
-// One requestAnimationFrame loop; cursors, boxes and ticks only move through transform / opacity.
-
-type AgentDef = { name: string; bg: string; fg: string };
-type Step =
-  | { t: number; a: number; do: 'move'; sel: string; text?: string }
-  | { t: number; a: number; do: 'say'; text: string }
-  | { t: number; a: number; do: 'box'; sel: string }
-  | { t: number; a: number; do: 'tick'; sel: string }
-  | { t: number; a: -1; do: 'outro' };
-type Tween = { t0: number; d: number; fn: (k: number) => void; done?: () => void };
+import { AGENTS, PHONE_AGENTS, PIECES, PORTRAIT, type Piece } from './agents-build-pieces';
 
 const KEY = 'h4md1.agentsBuild.seen';
-const AGENTS: AgentDef[] = [
-  { name: 'plan', bg: 'var(--blue)', fg: 'var(--paper)' },
-  { name: 'layout', bg: 'var(--red)', fg: 'var(--paper)' },
-  { name: 'copy', bg: 'var(--yellow)', fg: 'var(--ink)' },
-  { name: 'polish', bg: 'var(--paper)', fg: 'var(--ink)' },
-];
+const PHONE_MAX = 760;
 
-const S = {
-  kicker: '.hero__kicker',
-  h1: '.hero h1',
-  strip: (n: number) => `.hero h1 > span:nth-child(${n})`,
-  narrator: '.hero__narrator',
-  pitch: '.hero__pitch',
-  asks: '.hero .asks',
-  actions: '.hero__actions',
-  char: '.hero__char',
-};
+type Tween = { t0: number; d: number; fn: (k: number) => void; res: () => void; rej: (e: unknown) => void };
+type Agent = { el: HTMLElement; chip: HTMLElement; name: string; bg: string; x: number; y: number };
+type TextRun = { node: Text; spans: HTMLElement[] };
+type Built = { el: HTMLElement; def: Piece; ph?: HTMLElement; texts?: TextRun[] };
 
-// Desktop: four agents, ~20 s.
-const DESKTOP: Step[] = [
-  { t: 300, a: 0, do: 'move', sel: S.kicker, text: 'reading the brief' },
-  { t: 1300, a: 0, do: 'box', sel: S.kicker },
-  { t: 1200, a: 1, do: 'move', sel: S.strip(1), text: 'grid: 4 strips' },
-  { t: 2200, a: 0, do: 'move', sel: S.h1, text: 'plan: hero first' },
-  { t: 2400, a: 1, do: 'box', sel: S.strip(1) },
-  { t: 2900, a: 1, do: 'move', sel: S.strip(2) },
-  { t: 3500, a: 1, do: 'box', sel: S.strip(2) },
-  { t: 3900, a: 1, do: 'move', sel: S.strip(4) },
-  { t: 4400, a: 1, do: 'box', sel: S.strip(3) },
-  { t: 4900, a: 1, do: 'box', sel: S.strip(4) },
-  { t: 3600, a: 2, do: 'move', sel: S.narrator, text: 'drafting the line' },
-  { t: 4700, a: 2, do: 'box', sel: S.narrator },
-  { t: 5200, a: 0, do: 'move', sel: S.asks, text: 'plan: the ask' },
-  { t: 6200, a: 0, do: 'box', sel: S.asks },
-  { t: 6000, a: 2, do: 'move', sel: S.pitch, text: 'copy: pitch, v3' },
-  { t: 7200, a: 2, do: 'box', sel: S.pitch },
-  { t: 6400, a: 1, do: 'move', sel: S.char, text: 'layout: figure' },
-  { t: 7600, a: 1, do: 'box', sel: S.char },
-  { t: 8200, a: 1, do: 'move', sel: S.actions, text: 'layout: buttons' },
-  { t: 9200, a: 1, do: 'box', sel: S.actions },
-  { t: 8000, a: 3, do: 'move', sel: S.strip(4), text: 'polish: contrast' },
-  { t: 9300, a: 3, do: 'tick', sel: S.strip(4) },
-  { t: 9800, a: 3, do: 'move', sel: S.pitch, text: 'polish: line length' },
-  { t: 11000, a: 3, do: 'tick', sel: S.pitch },
-  { t: 9800, a: 0, do: 'move', sel: S.char, text: 'plan: review' },
-  { t: 10200, a: 2, do: 'move', sel: S.asks, text: 'copy: dates checked' },
-  { t: 11600, a: 2, do: 'tick', sel: S.asks },
-  { t: 11600, a: 3, do: 'move', sel: S.actions, text: 'polish: focus rings' },
-  { t: 12800, a: 3, do: 'tick', sel: S.actions },
-  { t: 12000, a: 1, do: 'move', sel: S.kicker, text: 'layout: mobile pass' },
-  { t: 13200, a: 1, do: 'tick', sel: S.kicker },
-  { t: 13400, a: 0, do: 'say', text: 'plan: ship it' },
-  { t: 14600, a: 0, do: 'tick', sel: S.char },
-  { t: 16000, a: -1, do: 'outro' },
-];
-
-// Phone: two agents, ~15 s, only on what the first screen shows.
-const MOBILE: Step[] = [
-  { t: 300, a: 0, do: 'move', sel: S.strip(1), text: 'plan: hero first' },
-  { t: 1400, a: 0, do: 'box', sel: S.strip(1) },
-  { t: 1000, a: 1, do: 'move', sel: S.strip(2), text: 'copy: headline' },
-  { t: 2200, a: 1, do: 'box', sel: S.strip(2) },
-  { t: 2400, a: 0, do: 'move', sel: S.strip(4), text: 'layout: strips' },
-  { t: 3400, a: 0, do: 'box', sel: S.strip(3) },
-  { t: 3800, a: 0, do: 'box', sel: S.strip(4) },
-  { t: 3600, a: 1, do: 'move', sel: S.narrator, text: 'copy: the line' },
-  { t: 4800, a: 1, do: 'box', sel: S.narrator },
-  { t: 5000, a: 0, do: 'move', sel: S.asks, text: 'plan: the ask' },
-  { t: 6100, a: 0, do: 'box', sel: S.asks },
-  { t: 6400, a: 1, do: 'move', sel: S.actions, text: 'copy: buttons' },
-  { t: 7600, a: 1, do: 'box', sel: S.actions },
-  { t: 8200, a: 0, do: 'move', sel: S.strip(4), text: 'polish: contrast' },
-  { t: 9300, a: 0, do: 'tick', sel: S.strip(4) },
-  { t: 9600, a: 1, do: 'move', sel: S.asks, text: 'check: dates' },
-  { t: 10700, a: 1, do: 'tick', sel: S.asks },
-  { t: 11000, a: 0, do: 'say', text: 'ship it' },
-  { t: 12000, a: -1, do: 'outro' },
-];
-const OUTRO_MS = 2600;
+class Abort extends Error {}
 
 const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
-const pop = (k: number) => 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
-
+const back = (k: number) => 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
 const arrow = (fill: string) =>
   `<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M2 2 L2 20 L7 15.5 L10.5 22.5 L13.5 21 L10 14 L17 14 Z" fill="${fill}" stroke="#10231d" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 
 export function initAgentsBuild(): void {
+  const root = document.documentElement;
   const hero = document.querySelector<HTMLElement>('.hero');
-  if (!hero || document.documentElement.lang !== 'en') return;
+  (window as unknown as { __abRun?: boolean }).__abRun = true;
+  if (!hero || root.lang !== 'en') return void root.classList.remove('ab-pre');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (reduce.matches) return;
 
   const style = document.createElement('style');
   style.textContent = css;
   document.head.append(style);
+
   hero.classList.add('ab-host');
-  const layer = document.createElement('div');
-  layer.className = 'ab-layer';
-  layer.setAttribute('aria-hidden', 'true');
   const dock = document.createElement('div');
   dock.className = 'ab-dock';
   dock.innerHTML =
     '<span class="ab-note" hidden><span class="ab-long">Illustration · scripted agents, not a live build</span><span class="ab-short">illustration</span></span>' +
     '<button type="button" class="ab-skip" hidden>Skip</button>' +
     '<button type="button" class="ab-replay" hidden>↻ Replay the build</button>';
-  hero.append(layer, dock);
+  hero.append(dock);
   const note = dock.querySelector<HTMLElement>('.ab-note')!;
   const skipBtn = dock.querySelector<HTMLButtonElement>('.ab-skip')!;
   const replayBtn = dock.querySelector<HTMLButtonElement>('.ab-replay')!;
 
-  let raf = 0;
-  let running = false;
+  let abort: (() => void) | null = null;
 
-  const seen = () => {
-    try {
-      return localStorage.getItem(KEY) === '1';
-    } catch {
-      return true;
-    }
-  };
   const markSeen = () => {
     try {
       localStorage.setItem(KEY, '1');
     } catch {
-      /* private mode: fine */
+      /* private mode */
     }
   };
-
   const showIdle = () => {
+    dock.classList.remove('is-playing');
     note.hidden = true;
     skipBtn.hidden = true;
-    replayBtn.hidden = false;
+    replayBtn.hidden = reduce.matches;
   };
 
-  const interrupt = () => stop();
-  const EVENTS = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'scroll'] as const;
-  const listen = (on: boolean) =>
-    EVENTS.forEach((e) =>
-      on ? window.addEventListener(e, interrupt, { passive: true, capture: true }) : window.removeEventListener(e, interrupt, true),
-    );
-
-  function stop() {
-    if (!running) return;
-    running = false;
-    cancelAnimationFrame(raf);
-    listen(false);
-    layer.classList.remove('is-on');
-    window.setTimeout(() => {
-      if (!running) layer.replaceChildren();
-    }, 450);
-    showIdle();
-  }
-
   function play() {
-    if (running || reduce.matches) return;
-    running = true;
+    if (abort || reduce.matches) return;
     markSeen();
-    layer.replaceChildren();
-    const phone = window.innerWidth < 760;
-    const script = (phone ? MOBILE : DESKTOP).slice().sort((x, y) => x.t - y.t);
-    const used = phone ? [AGENTS[0], AGENTS[2]] : AGENTS;
-    const box = layer.getBoundingClientRect();
-    const W = box.width;
-    const H = Math.min(box.height, window.innerHeight - Math.max(0, box.top));
+    const phone = window.innerWidth < PHONE_MAX;
+    const pace = phone ? 1.3 : 1;
 
-    // Target rect in layer coordinates, or null if hidden or below the first screen.
-    const rectOf = (sel: string) => {
-      const el = hero.querySelector<HTMLElement>(sel);
-      if (!el) return null;
-      const r = el.getBoundingClientRect();
-      if (!r.width || !r.height) return null;
-      const x = r.left - box.left;
-      const y = r.top - box.top;
-      if (y > H - 20) return null;
-      return { x, y, w: r.width, h: r.height };
-    };
-
-    // Cursors come in from the top-right corner, where the dock sits.
-    const cursors = used.map((ag, i) => {
-      const el = document.createElement('div');
-      el.className = 'ab-cursor';
-      el.innerHTML = `${arrow(ag.bg)}<span class="ab-chip" style="background:${ag.bg};color:${ag.fg}">${ag.name}</span>`;
-      layer.append(el);
-      const c = { el, chip: el.querySelector<HTMLElement>('.ab-chip')!, ag, x: W - 60 - i * 34, y: -30, o: 1 };
-      el.style.transform = `translate3d(${c.x}px,${c.y}px,0)`;
-      return c;
-    });
-
+    // ---------- clock: one rAF drives every tween; abort rejects them all ----------
     const tweens: Tween[] = [];
-    const add = (t0: number, d: number, fn: Tween['fn'], done?: () => void) => tweens.push({ t0, d, fn, done });
-
-    const say = (c: (typeof cursors)[number], text: string, t0: number) => {
-      const full = `${c.ag.name} · ${text.replace(/^\w+: /, '')}`;
-      add(t0, Math.min(700, full.length * 28), (k) => {
-        c.chip.textContent = full.slice(0, Math.max(c.ag.name.length, Math.round(full.length * k)));
+    let dead = false;
+    let raf = 0;
+    const tween = (d: number, fn: (k: number) => void = () => {}) =>
+      new Promise<void>((res, rej) => {
+        if (dead) return rej(new Abort());
+        tweens.push({ t0: -1, d: d * pace, fn, res, rej });
       });
-    };
-    const moveTo = (c: (typeof cursors)[number], tx: number, ty: number, t0: number, d = 950) => {
-      const fx = c.x;
-      const fy = c.y;
-      const lift = Math.min(60, Math.hypot(tx - fx, ty - fy) * 0.15);
-      add(t0, d, (k) => {
-        const e = ease(k);
-        c.x = fx + (tx - fx) * e;
-        c.y = fy + (ty - fy) * e - Math.sin(Math.PI * k) * lift;
-        c.el.style.transform = `translate3d(${c.x}px,${c.y}px,0)`;
-      });
-    };
-
-    const fire = (s: Step, now: number) => {
-      if (s.do === 'outro') {
-        cursors.forEach((c, i) => {
-          say(c, 'done', now + i * 120);
-          moveTo(c, W - 60 - i * 34, -40, now + 500 + i * 150, 1100);
-        });
-        layer.querySelectorAll<HTMLElement>('.ab-box, .ab-tick').forEach((el) => {
-          add(now + 700, 900, (k) => (el.style.opacity = String(1 - k)));
-        });
-        return;
-      }
-      const c = cursors[s.a];
-      if (!c) return;
-      if (s.do === 'say') return say(c, s.text, now);
-      const r = rectOf(s.sel);
-      if (!r) return;
-      if (s.do === 'move') {
-        moveTo(c, Math.min(W - 140, r.x + r.w * 0.55), r.y + Math.min(r.h * 0.5, 40), now);
-        if (s.text) say(c, s.text, now + 300);
-        return;
-      }
-      if (s.do === 'box') {
-        const el = document.createElement('div');
-        el.className = 'ab-box';
-        const pad = 5;
-        el.style.cssText = `width:${r.w + pad * 2}px;height:${r.h + pad * 2}px;color:${c.ag.bg}`;
-        const bx = r.x - pad;
-        const by = r.y - pad;
-        layer.append(el);
-        add(now, 520, (k) => {
-          const e = ease(k);
-          el.style.opacity = String(Math.min(1, k * 3) * 0.9);
-          el.style.transform = `translate3d(${bx}px,${by}px,0) scale(${Math.min(1, e * 1.6)},${Math.max(0.04, e)})`;
-        });
-        return;
-      }
-      // tick
-      const el = document.createElement('div');
-      el.className = 'ab-tick';
-      el.textContent = '✓';
-      const tx = Math.min(W - 30, r.x + r.w - 10);
-      const ty = Math.max(0, r.y - 12);
-      layer.append(el);
-      add(now, 420, (k) => {
-        el.style.opacity = String(Math.min(1, k * 2));
-        el.style.transform = `translate3d(${tx}px,${ty}px,0) rotate(-6deg) scale(${pop(k)})`;
-      });
-    };
-
-    const end = script[script.length - 1].t + OUTRO_MS;
-    let i = 0;
-    let start = -1;
-    const tick = (now: number) => {
-      if (!running) return;
-      if (start < 0) start = now;
-      const t = now - start;
-      while (i < script.length && script[i].t <= t) fire(script[i++], now);
-      for (let j = tweens.length - 1; j >= 0; j--) {
-        const tw = tweens[j];
-        if (now < tw.t0) continue;
+    const wait = (d: number) => tween(d);
+    const frame = (now: number) => {
+      for (const tw of tweens.slice()) {
+        if (tw.t0 < 0) tw.t0 = now;
         const k = Math.min(1, (now - tw.t0) / tw.d);
         tw.fn(k);
         if (k >= 1) {
-          tweens.splice(j, 1);
-          tw.done?.();
+          tweens.splice(tweens.indexOf(tw), 1);
+          tw.res();
         }
       }
-      if (t >= end) return stop();
-      raf = requestAnimationFrame(tick);
+      if (!dead) raf = requestAnimationFrame(frame);
     };
 
+    // ---------- pieces ----------
+    const portrait = PORTRAIT.find((s) => {
+      const el = document.querySelector<HTMLElement>(s);
+      return !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+    });
+    const agentOf = (p: Piece) => (phone ? p.phoneAgent : p.agent);
+    const pieces: Built[] = [];
+    const guarded: HTMLElement[] = [];
+    for (const def of PIECES) {
+      const all = def.sel === '@portrait' ? PORTRAIT : [def.sel];
+      all.forEach((s) => document.querySelectorAll<HTMLElement>(s).forEach((el) => guarded.push(el)));
+      const sel = def.sel === '@portrait' ? portrait : def.sel;
+      if (!sel || agentOf(def) === undefined) continue;
+      document.querySelectorAll<HTMLElement>(sel).forEach((el) => {
+        if (el.getClientRects().length) pieces.push({ el, def });
+      });
+    }
+    pieces.forEach((p) => p.el.classList.add('ab-hide'));
+    root.classList.remove('ab-pre');
+
+    const restoreText = (p: Built) => {
+      p.texts?.forEach(({ node, spans }) => {
+        spans[0]?.before(node);
+        spans.forEach((s) => s.remove());
+      });
+      p.texts = undefined;
+    };
+    const show = (p: Built) => {
+      restoreText(p);
+      p.el.classList.remove('ab-hide');
+      p.el.style.removeProperty('clip-path');
+      p.el.style.removeProperty('scale');
+      p.el.style.removeProperty('opacity');
+      if (p.el.hasAttribute('data-reveal')) p.el.classList.add('is-in');
+      p.ph?.remove();
+    };
+
+    // ---------- overlay: wireframe blocks and cursors, in page coordinates ----------
+    const layer = document.createElement('div');
+    layer.className = 'ab-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.append(layer);
+    const docRect = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height };
+    };
+    const inView = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      return r.bottom > 0 && r.top < window.innerHeight - 8;
+    };
+
+    const place = (c: Agent, x: number, y: number) => {
+      c.x = x;
+      c.y = y;
+      c.el.style.transform = `translate3d(${x}px,${y}px,0)`;
+    };
+    const crew: Agent[] = (phone ? PHONE_AGENTS.map((i) => AGENTS[i]) : AGENTS).map((a, i) => {
+      const el = document.createElement('div');
+      el.className = 'ab-cursor';
+      el.innerHTML = `${arrow(a.bg)}<span class="ab-chip" style="background:${a.bg};color:${a.fg}">${a.name}</span>`;
+      layer.append(el);
+      const c: Agent = { el, chip: el.querySelector<HTMLElement>('.ab-chip')!, name: a.name, bg: a.bg, x: 0, y: 0 };
+      place(c, window.innerWidth - 80 - i * 40, window.scrollY - 40);
+      return c;
+    });
+    const moveTo = (c: Agent, x: number, y: number, d = 620) => {
+      const fx = c.x;
+      const fy = c.y;
+      const lift = Math.min(50, Math.hypot(x - fx, y - fy) * 0.12);
+      return tween(d, (k) => place(c, fx + (x - fx) * ease(k), fy + (y - fy) * ease(k) - Math.sin(Math.PI * k) * lift));
+    };
+    const say = (c: Agent, text: string) => {
+      const full = `${c.name} · ${text}`;
+      tween(Math.min(500, full.length * 18), (k) => {
+        c.chip.textContent = full.slice(0, Math.max(c.name.length, Math.round(full.length * k)));
+      }).catch(() => {});
+    };
+
+    // Wireframe: a grey dashed block where each piece will go.
+    const sketch = async (list: Built[], by: Agent) => {
+      list.forEach((p) => {
+        const r = docRect(p.el);
+        const ph = document.createElement('div');
+        ph.className = 'ab-ph';
+        ph.style.cssText = `width:${r.w}px;height:${r.h}px;transform:translate3d(${r.x}px,${r.y}px,0);opacity:0`;
+        layer.append(ph);
+        p.ph = ph;
+      });
+      say(by, 'sketching wireframe');
+      const step = Math.min(90, 900 / Math.max(1, list.length));
+      await Promise.all(
+        list.map((p, i) => wait(i * step).then(() => tween(260, (k) => (p.ph!.style.opacity = String(k))))),
+      );
+      await wait(250);
+    };
+
+    // Text: every character (or word, for long copy) wrapped so it can be typed in place.
+    const splitText = (p: Built) => {
+      const walker = document.createTreeWalker(p.el, NodeFilter.SHOW_TEXT);
+      const nodes: Text[] = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+      const total = nodes.reduce((n, t) => n + t.data.length, 0);
+      const byWord = total > 170;
+      p.texts = [];
+      for (const node of nodes) {
+        if (!node.data.trim()) continue;
+        const parts = byWord ? node.data.split(/(\s+)/).filter(Boolean) : Array.from(node.data);
+        const spans = parts.map((s) => {
+          const span = document.createElement('span');
+          span.className = 'ab-ch';
+          span.textContent = s;
+          return span;
+        });
+        node.before(...spans);
+        node.remove();
+        p.texts.push({ node, spans });
+      }
+      return p.texts.flatMap((t) => t.spans);
+    };
+    const typeIn = async (p: Built, c: Agent, units: HTMLElement[]) => {
+      const d = Math.min(1500, Math.max(500, units.length * (units.length > 60 ? 22 : 40)));
+      let shown = 0;
+      await tween(d, (k) => {
+        const n = Math.round(units.length * k);
+        for (; shown < n; shown++) units[shown].classList.add('on');
+        const last = units[Math.max(0, n - 1)]?.getBoundingClientRect();
+        if (last) place(c, last.right + window.scrollX - 2, last.top + window.scrollY + last.height * 0.6);
+      });
+      restoreText(p);
+    };
+
+    const build = async (p: Built, c: Agent) => {
+      const r = docRect(p.el);
+      await moveTo(c, r.x + Math.min(r.w * 0.2, 40), r.y + Math.min(r.h * 0.5, 30));
+      say(c, p.def.label);
+      if (p.ph) {
+        p.ph.style.setProperty('--ab-c', c.bg);
+        p.ph.classList.add('is-active');
+      }
+      const el = p.el;
+      const fadePh = () => {
+        const ph = p.ph;
+        if (ph) tween(300, (k) => (ph.style.opacity = String(1 - k))).then(() => ph.remove(), () => {});
+      };
+      if (p.def.kind === 'strip' || p.def.kind === 'type') {
+        const units = splitText(p);
+        el.classList.remove('ab-hide');
+        if (el.hasAttribute('data-reveal')) el.classList.add('is-in');
+        if (p.def.kind === 'strip') {
+          // The paper is cut in from the left, then the words are typed on it.
+          await tween(420, (k) => {
+            el.style.clipPath = `inset(-12px ${((1 - ease(k)) * 100).toFixed(2)}% -12px -12px)`;
+            place(c, r.x + r.w * ease(k), c.y);
+          });
+          el.style.removeProperty('clip-path');
+        }
+        fadePh();
+        await typeIn(p, c, units);
+      } else if (p.def.kind === 'pop') {
+        el.style.opacity = '0';
+        el.classList.remove('ab-hide');
+        if (el.hasAttribute('data-reveal')) el.classList.add('is-in');
+        fadePh();
+        await tween(420, (k) => {
+          el.style.opacity = String(Math.min(1, k * 3));
+          el.style.scale = String(0.5 + 0.5 * back(k));
+        });
+      } else {
+        // paint: revealed bottom-up, the cursor sweeping along the wet edge.
+        el.style.clipPath = 'inset(100% 0 0 0)';
+        el.classList.remove('ab-hide');
+        fadePh();
+        await tween(1600, (k) => {
+          const e = ease(k);
+          el.style.clipPath = `inset(${((1 - e) * 100).toFixed(2)}% 0 0 0)`;
+          const sweep = (Math.sin(k * Math.PI * 7) + 1) / 2;
+          place(c, r.x + r.w * (0.15 + 0.7 * sweep), r.y + r.h * (1 - e));
+        });
+      }
+      show(p);
+    };
+
+    const runCrew = (list: Built[]) =>
+      Promise.all(
+        crew.map(async (c, i) => {
+          await wait(i * 180);
+          for (const p of list.filter((q) => agentOf(q.def) === i)) await build(p, c);
+        }),
+      );
+
+    const scrollTo = (y: number, d: number) => {
+      const from = window.scrollY;
+      return tween(d, (k) => window.scrollTo({ top: from + (y - from) * ease(k), behavior: 'instant' }));
+    };
+
+    const script = async () => {
+      const phase1 = pieces.filter((p) => p.def.phase === 1);
+      phase1.filter((p) => !inView(p.el)).forEach(show);
+      const now1 = phase1.filter((p) => inView(p.el));
+      await sketch(now1, crew[0]);
+      await runCrew(now1);
+
+      const story = document.querySelector<HTMLElement>('#story');
+      const phase2 = pieces.filter((p) => p.def.phase === 2);
+      if (!phone && story && phase2.length) {
+        await wait(300);
+        crew.forEach((c) => say(c, 'next section'));
+        const navH = document.querySelector<HTMLElement>('.nav')?.offsetHeight ?? 70;
+        await scrollTo(docRect(story).y - navH, 1300);
+        phase2.filter((p) => !inView(p.el)).forEach(show);
+        const now2 = phase2.filter((p) => inView(p.el));
+        await sketch(now2, crew[0]);
+        await runCrew(now2);
+        await wait(700);
+        crew.forEach((c) => say(c, 'back to the top'));
+        await scrollTo(0, 1300);
+      } else {
+        phase2.forEach(show);
+      }
+
+      crew.forEach((c, i) => {
+        say(c, 'done');
+        moveTo(c, window.innerWidth - 80 - i * 40, window.scrollY - 60, 1000).catch(() => {});
+      });
+      await wait(1100);
+    };
+
+    // ---------- start / stop ----------
+    const EVENTS = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+    const interrupt = () => stopRun();
+    const listen = (on: boolean) =>
+      EVENTS.forEach((e) =>
+        on
+          ? window.addEventListener(e, interrupt, { passive: true, capture: true })
+          : window.removeEventListener(e, interrupt, true),
+      );
+
+    const stopRun = () => {
+      if (dead) return;
+      dead = true;
+      cancelAnimationFrame(raf);
+      tweens.splice(0).forEach((t) => t.rej(new Abort()));
+      listen(false);
+      pieces.forEach(show);
+      guarded.forEach((el) => el.classList.remove('ab-hide'));
+      root.classList.remove('ab-pre');
+      layer.classList.remove('is-on');
+      window.setTimeout(() => layer.remove(), 400);
+      if (abort === stopRun) abort = null;
+      showIdle();
+    };
+    abort = stopRun;
+
+    const navBottom = document.querySelector<HTMLElement>('.nav')?.getBoundingClientRect().bottom ?? 70;
+    dock.style.setProperty('--ab-top', `${Math.max(8, navBottom + 8)}px`);
+    dock.classList.add('is-playing');
     note.hidden = false;
     skipBtn.hidden = false;
     replayBtn.hidden = true;
     layer.classList.add('is-on');
     // Listen once the current event is done, so the click that started a replay does not stop it.
-    window.setTimeout(() => running && listen(true), 0);
-    raf = requestAnimationFrame(tick);
+    window.setTimeout(() => !dead && listen(true), 0);
+    raf = requestAnimationFrame(frame);
+    script().then(
+      () => stopRun(),
+      (e) => {
+        if (!(e instanceof Abort)) console.error(e);
+        stopRun();
+      },
+    );
+    // Hard ceiling: whatever happens, the finished page is back within a minute.
+    window.setTimeout(stopRun, 60000);
   }
 
-  skipBtn.addEventListener('click', stop);
-  replayBtn.addEventListener('click', () => play());
-  reduce.addEventListener?.('change', () => reduce.matches && stop());
+  skipBtn.addEventListener('click', () => abort?.());
+  replayBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    play();
+  });
+  reduce.addEventListener?.('change', () => reduce.matches && abort?.());
 
-  // Autoplay only on a fresh first visit at the top of the page.
-  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-  const fresh = !seen() && !location.hash && window.scrollY < 10 && nav?.type !== 'back_forward';
-  if (fresh) window.setTimeout(() => (window.scrollY < 10 ? play() : showIdle()), 700);
-  else showIdle();
+  // Autoplay only when the first-paint guard decided so (first visit, top of page, no reduced motion).
+  // Fonts change the layout, so wait for them (at most 1.2 s, the pieces stay hidden meanwhile).
+  if (root.dataset.abAuto === '1' && !reduce.matches) {
+    const fonts = document.fonts?.ready ?? Promise.resolve();
+    Promise.race([fonts, new Promise((r) => window.setTimeout(r, 1200))]).then(() => {
+      if (window.scrollY < 10 && !reduce.matches) play();
+      else {
+        root.classList.remove('ab-pre');
+        showIdle();
+      }
+    });
+  } else {
+    root.classList.remove('ab-pre');
+    showIdle();
+  }
 }
