@@ -1,5 +1,5 @@
 ---
-// Repo URLs, the invoice homepage and the skills sentence come from github.com/killerwolf (gh repo view).
+// Repo URLs and the skills sentence come from github.com/killerwolf (gh repo view).
 import { getLang, pick } from '../i18n';
 
 const t = pick(getLang(Astro.currentLocale), {
@@ -8,9 +8,6 @@ const t = pick(getLang(Astro.currentLocale), {
     mcpStatus: 'SHIPPED 2025 · 5.7K INSTALLS',
     mcp: "An MCP server that gives AI coding agents read access to Symfony's profiler data, so they debug with real request timings and queries. I released it in March 2025, before Symfony had an official way to do this; Symfony AI Mate now covers it. More than 5,700 installs on Packagist before I deprecated it in September 2026, automated installs included.",
     live: 'LIVE',
-    invoiceTitle: 'AI INVOICE TRANSCRIPTION',
-    invoice: 'Drop in JPG invoices, get clean text back. A Next.js app that transcribes invoices with Mistral AI, in batches.',
-    tryIt: 'Try it →',
     skillsTitle: 'CLAUDE CODE SKILLS',
     skills: 'Claude Code skills I use day to day, packaged as a plugin marketplace so each one can be installed on its own.',
   },
@@ -19,9 +16,6 @@ const t = pick(getLang(Astro.currentLocale), {
     mcpStatus: 'SORTI EN 2025 · 5 700 INSTALLATIONS',
     mcp: 'Un serveur MCP qui donne aux agents de code IA un accès en lecture aux données du profiler Symfony : ils déboguent avec les vrais temps de requête et les vraies requêtes SQL. Je l’ai publié en mars 2025, avant que Symfony ne propose une solution officielle ; Symfony AI Mate le fait désormais. Plus de 5 700 installations sur Packagist avant son abandon en septembre 2026, installations automatiques comprises.',
     live: 'EN LIGNE',
-    invoiceTitle: 'TRANSCRIPTION DE FACTURES PAR IA',
-    invoice: 'Déposez des factures en JPG, récupérez un texte propre. Une app Next.js qui transcrit les factures par lots avec Mistral AI.',
-    tryIt: 'Essayer →',
     skillsTitle: 'SKILLS CLAUDE CODE',
     skills: 'Les skills Claude Code que j’utilise au quotidien, regroupés en marketplace de plugins pour pouvoir les installer un par un.',
   },
@@ -46,16 +40,6 @@ const t = pick(getLang(Astro.currentLocale), {
 
       <article class="hm-paper card project project--two hm-tilt-r1" data-reveal>
         <span class="hm-paper hm-paper--sm hm-paper--ink status" style="--hm-tilt: 1.4deg">{t.live}</span>
-        <h3>{t.invoiceTitle}</h3>
-        <p>{t.invoice}</p>
-        <div class="actions">
-          <a class="hm-button hm-button--primary" href="https://ai-invoice-transcribe.h4md1.fr" target="_blank" rel="noopener noreferrer">{t.tryIt}</a>
-          <a class="hm-button" href="https://github.com/killerwolf/invoice-ai" target="_blank" rel="noopener noreferrer">GitHub →</a>
-        </div>
-      </article>
-
-      <article class="hm-paper card project project--three hm-tilt-l1" data-reveal>
-        <span class="hm-paper hm-paper--sm hm-paper--ink status" style="--hm-tilt: -1.4deg">{t.live}</span>
         <h3>{t.skillsTitle}</h3>
         <p>{t.skills}</p>
         <div class="actions">
