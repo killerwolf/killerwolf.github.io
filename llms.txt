@@ -28,7 +28,7 @@ This file is a plain-text map of https://h4md1.fr for language models and the pe
 
 ## Side projects, built with coding agents
 
-Built with Claude Code and GitHub Copilot: specs first, agents do the typing, he reviews, tests and ships.
+Built with Claude Code (plus GitHub Copilot on WatchMe and QuickToss): specs first, agents do the typing, he reviews, tests and ships.
 
 - [Ostal](https://h4md1.fr/ostal/) ([source](https://github.com/killerwolf/ostal)): a home automation app for macOS written in Rust; joins the Matter devices already in Apple Home as one more controller, no vendor cloud
 - [WatchMe](https://h4md1.fr/watchme/) ([source](https://github.com/killerwolf/watchme)): a macOS menu bar app that tells you the moment a process exits
