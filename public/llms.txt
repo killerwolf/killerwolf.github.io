@@ -19,11 +19,11 @@ This file is a plain-text map of https://h4md1.fr for language models and the pe
 - Background: several years of production software; Tech Lead on high-traffic media sites (Gala, Harper's Bazaar) with Symfony, Elasticsearch, Varnish, AWS, microservices and CI/CD; before that, 4 years at Smile building platforms for large clients
 - Education: double MSc AIMS, EPITA × EM Normandie, focused on generative AI
 - What he brings: scale, latency, caching and cost, the hard part of putting LLMs in production; GenAI tools that developers already install
-- Contact: [LinkedIn](https://www.linkedin.com/in/hamdilaadhari/)
+- Contact: message him on [LinkedIn](https://www.linkedin.com/in/hamdilaadhari/)
 
 ## GenAI work
 
-- [mcp-profiler-bundle](https://github.com/killerwolf/mcp-profiler-bundle): an MCP server that gives AI coding agents read access to Symfony's profiler data, released in March 2025, before Symfony had an official way to do this (Symfony AI Mate now covers it). 5.7k installs on Packagist
+- [mcp-profiler-bundle](https://github.com/killerwolf/mcp-profiler-bundle): an MCP server that gives AI coding agents read access to Symfony's profiler data, released in March 2025, before Symfony had an official way to do this (Symfony AI Mate now covers it). More than 5,700 installs on Packagist before it was deprecated in September 2026, automated installs included
 - [AI invoice transcription](https://ai-invoice-transcribe.h4md1.fr) ([source](https://github.com/killerwolf/invoice-ai)): a Next.js app that turns JPG invoices into clean text with Mistral AI, in batches
 - [Claude Code skills](https://github.com/killerwolf/skills): the skills he uses day to day, packaged as a plugin marketplace
 
